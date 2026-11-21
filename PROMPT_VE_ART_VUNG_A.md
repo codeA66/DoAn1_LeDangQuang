@@ -8,7 +8,7 @@ Game là metroidvania 2D pixel art (Unity URP 2D), bối cảnh nhà máy bỏ h
 
 - Chỗ đứng được (đất, bệ) phải **nhìn ra ngay**: thân đất gần đen, ít chi tiết, **mép trên có viền sáng**.
 - Nền xa **sáng hơn đất, mờ sương, ít tương phản, không bao giờ đen**; càng xa càng nhạt.
-- Tiền cảnh (vật che trước nhân vật) **đen tuyền**, chỉ ở mép màn hình.
+- **Không có tiền cảnh** (vật che trước nhân vật) – chủ project bỏ hẳn lớp này.
 - Dễ đọc nhờ **độ sáng tối**, không nhờ màu sắc.
 
 ## Quy định chung (bắt buộc cho mọi file)
@@ -34,12 +34,11 @@ Game là metroidvania 2D pixel art (Unity URP 2D), bối cảnh nhà máy bỏ h
 | Máy móc trang trí trong phòng (sau đất) | ~15%, nhạt màu | `#241E36`, sáng `#3A3450` |
 | **Đất** | thân ~6%, **viền mép trên sáng** | thân `#100D18`, viền `#8A82A6` |
 | **Bệ, cửa, cần gạt (đồ dùng được)** | sáng, nổi | `#6E6880`, mặt sáng `#C9C2E0` |
-| Tiền cảnh | 0–2% | `#0C0A14` |
 | Đèn | lạnh | lõi `#E9E2FF`, quầng `#B9A8F0` |
 
 ## Thứ tự vẽ
 
-1 → 2 → 5 → 9 → 7 → 6 → 8 → 4 → 3 → 10 (theo mức ảnh hưởng tới độ dễ nhìn).
+1 → 2 → 5 → 9 → 6 → 8 → 4 → 3 → 10 (theo mức ảnh hưởng tới độ dễ nhìn). Mục 7 đã bỏ.
 
 ---
 
@@ -242,29 +241,9 @@ furnace mouth. Old, rusty, riveted. No teal, no orange/yellow glow, no red, no t
 
 ---
 
-## 7. Tiền cảnh che mép màn (đen tuyền)
+## 7. (Đã bỏ)
 
-Lưu vào `Assets/Art/Generated/Props/Foundry/`. Vẽ trước nhân vật, ở mép màn hình; chỉ có hình bóng, không chi tiết bên trong.
-
-| File | Kích thước | Nội dung |
-|---|---|---|
-| `fg_pillar_0.png`, `_1` | 64×256 | Cột thép / gạch đứng, mép bị gặm |
-| `fg_chain_long.png` | 24×192 | Xích dài thả từ trên |
-| `fg_pipe_bundle.png` | 192×64 | Bó ống ngang ở mép dưới |
-| `fg_debris_0.png`, `_1`, `_2` | 96×48 | Đống sắt vụn, dầm gãy |
-| `fg_hanging_cables.png` | 128×96 | Dây điện võng từ trần |
-
-**Prompt:**
-```
-Pixel art foreground silhouettes for a 2D side-scroller, 32 pixels per unit, transparent
-background, hard pixel edges, no anti-aliasing, no blur. These pass IN FRONT of the player near
-the screen edges, so they are pure near-black silhouettes like Hollow Knight's foreground:
-fill #0C0A14, at most a 1px very dark rim #16121F, no interior detail, no highlights.
-Draw: two tall industrial pillars 64x256 (riveted steel / broken brick, gnawed edges), a long
-hanging chain 24x192, a horizontal pipe bundle 192x64, three scrap-metal debris piles 96x48
-(broken girders, gears), and sagging hanging cables 128x96. Readable outer silhouettes only.
-No other colors, no text.
-```
+Chủ project bỏ lớp tiền cảnh (vật che trước nhân vật). **Không vẽ** cột, xích, dây cáp, đống sắt đặt trước nhân vật.
 
 ---
 
