@@ -48,7 +48,7 @@ Lưu vào `Assets/Art/Generated/Tiles/Foundry/`.
 
 | File | Kích thước | Nội dung |
 |---|---|---|
-| `Foundry_Ground.png` | 192×128 px (6 cột × 4 hàng ô 32×32) | 22 ô theo bảng dưới, 2 ô cuối trong suốt |
+| `Foundry_Ground.png` | 192×128 px (6 cột × 4 hàng ô 32×32) | 23 ô theo bảng dưới, ô cuối (hàng 4 cột 6) trong suốt |
 | `Foundry_GroundLip_0.png`, `_1`, `_2` | 32×32 px mỗi file | Viền trang trí đặt chồng lên mép trên, chỉ vẽ ở **4 hàng pixel trên cùng**, còn lại trong suốt, lặp ngang được |
 
 Thứ tự ô:
@@ -82,7 +82,7 @@ block, top edge variant 2. Row 2: left edge, center fill, right edge, single col
 center variant 2, center variant 3. Row 3: bottom-left corner, bottom edge, bottom-right corner,
 single column bottom, inner corner top-left, inner corner top-right. Row 4: single horizontal row
 left end, row middle, row right end, inner corner bottom-left, inner corner bottom-right, empty
-(fully transparent). The last tile of row 4 is also fully transparent.
+(fully transparent). So 23 drawn tiles + 1 transparent cell.
 All edge and center tiles must tile seamlessly with their neighbors. No teal, no orange glow, no text.
 Also draw 3 separate 32x32 "lip" decoration tiles to overlay on top surfaces: a thin broken steel
 trim with tiny hanging rust drips and 1-2 rivets, top 4px only, colors #8A82A6 / #4E4866 / #2A2538,
@@ -129,7 +129,7 @@ Lưu vào `Assets/Art/Generated/Props/`. Một kiểu thống nhất cho cả v�
 | `foundry_hatch.png` | 32×16 | Đoạn cửa sập ngang (lưới sắt trên sàn), lặp ngang |
 | `foundry_hatch_capL.png` / `foundry_hatch_capR.png` | 8×16 | Bản lề hai đầu |
 | `foundry_lever_base.png` | 24×12 | Đế cần, pivot giữa đáy |
-| `foundry_lever_handle.png` | 8×32, 2 frame | Frame 1 dựng đứng, núm phát sáng (chờ chém); frame 2 nghiêng 45°, tắt sáng (đã gạt) |
+| `foundry_lever_handle.png` | 16×32 (2 frame 8×32 xếp ngang) | Frame 1 (trái) dựng đứng, núm phát sáng (chờ chém); frame 2 (phải) nghiêng 45°, tắt sáng (đã gạt) |
 | `foundry_drop_edge_L.png` / `foundry_drop_edge_R.png` | 32×32 | Mép lỗ đi xuống: sàn gãy + xích treo + dải sọc báo |
 
 **Prompt:**
@@ -144,7 +144,7 @@ Colors: steel #6E6880, lit faces #C9C2E0, dark structure #454052, outline #0C0A1
    32x16 px: heavy foot plate.
 3) Horizontal floor hatch segment 32x16 px, tileable left-right: a riveted iron grate with
    transparent gaps; plus left and right hinge caps 8x16 px.
-4) Lever base 24x12 px (pivot bottom center) and lever handle 8x32 px in 2 frames:
+4) Lever base 24x12 px (pivot bottom center) and lever handle sheet 16x32 px = 2 frames of 8x32 side by side:
    frame 1 upright with a softly glowing knob in pale violet #D9CCFF and a 1px ring of light dots
    (meaning "hit me"), frame 2 tilted 45 degrees with the knob unlit #6E6880 (already pulled).
 5) Drop-hole floor edge tiles, left and right, 32x32 px: broken steel floor edge with a short
