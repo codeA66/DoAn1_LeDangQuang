@@ -181,7 +181,7 @@ Ví dụ Level1 (5 phòng, cao −4 → 17):
 
 ## 6. Bước 4 – Thiết kế phòng kiểu Hollow Knight
 
-Hollow Knight nổi tiếng vì **mỗi phòng có mục đích riêng, có điểm nhấn và kể chuyện bằng hình**. Áp dụng cho game này:
+Hollow Knight nổi tiếng vì **mỗi phòng có mục đích riêng, có điểm nhấn và kể chuyện bằng hình**. Áp dụng cho game này. **Nguyên tắc đầy đủ, mới nhất: `NGUYEN_TAC_XAY_MAP.md`** (khi khác mục 6.2 / 6.4 dưới đây thì theo file đó: không tiền cảnh, không tường nền che trời, không đèn cam).
 
 ### 6.1 Các loại phòng
 | Loại | Mục đích | Bố cục gợi ý |
