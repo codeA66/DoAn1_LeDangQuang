@@ -123,8 +123,7 @@ namespace LuHanh.Combat
                     damage = Mathf.RoundToInt(damage * damageScale),
                     direction = direction,
                     knockback = knockback,
-                    source = owner,
-                    fromOrb = true
+                    source = owner
                 });
             }
         }

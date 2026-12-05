@@ -70,38 +70,6 @@ namespace LuHanh.Level
             return null;
         }
 
-        /// <summary>
-        /// Vua tai phong moi (the gioi moi phong 1 scene - WorldLoader): bo phong cu, dat camera thang vao phong
-        /// dang chua nguoi choi, khong truot.
-        /// </summary>
-        public void Refresh()
-        {
-            if (!player) return;
-            // Khong ResetFade: WorldLoader dang dung chung lop phu den cua RoomTransitionFx.
-            StopAllCoroutines();
-            ReleaseTime();
-            IsTransitioning = false;
-            Current = null;
-            Enter(FindRoom(Probe), skipDamping: true);
-        }
-
-        /// <summary>Nhu Refresh nhung chi xet Room thuoc scene cho truoc (the gioi: cac phong chong toa do).</summary>
-        public void Refresh(UnityEngine.SceneManagement.Scene scene)
-        {
-            if (!player) return;
-            StopAllCoroutines();
-            ReleaseTime();
-            IsTransitioning = false;
-            Current = null;
-            Room pick = null;
-            foreach (var r in Room.All)
-            {
-                if (r.gameObject.scene != scene) continue;
-                if (!pick || r.Contains(Probe)) pick = r;
-            }
-            Enter(pick ? pick : FindRoom(Probe), skipDamping: true);
-        }
-
         void Enter(Room room, bool skipDamping)
         {
             if (!room) return;
