@@ -3,8 +3,13 @@ using LuHanh.Core;
 
 namespace LuHanh.Player
 {
-    /// <summary>Them ky nang moi: chi them ten vao enum (luu theo ten, khong can them truong vao SaveData).</summary>
-    public enum Skill { WallCling, OrbShot }
+    /// <summary>
+    /// Them ky nang moi: chi them ten vao enum (luu theo ten, khong can them truong vao SaveData). Them o CUOI:
+    /// prefab SkillPickup luu ky nang bang so thu tu.
+    /// Dash: co san tu dau (giu ten de khop so thu tu). Pogo: nang cap "Pogo tren gai" o khu 3 (chem xuong trung gai
+    /// cung nay, khong mat mau) - Pogo len quai van co san tu Level1. DoubleJump: nhay lan hai tren khong (khu 3).
+    /// </summary>
+    public enum Skill { WallCling, OrbShot, Dash, Pogo, DoubleJump }
 
     /// <summary>
     /// Ky nang mo khoa bang vat pham (<see cref="LuHanh.Level.SkillPickup"/>), luu trong
