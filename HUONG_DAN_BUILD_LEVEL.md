@@ -181,28 +181,28 @@ Ví dụ Level1 (5 phòng, cao −4 → 17):
 
 ## 6. Bước 4 – Thiết kế phòng kiểu Hollow Knight
 
-Hollow Knight nổi tiếng vì **mỗi phòng có mục đích riêng, có điểm nhấn và kể chuyện bằng hình**. Áp dụng cho game này. **Nguyên tắc đầy đủ, mới nhất: `NGUYEN_TAC_XAY_MAP.md`** (khi khác mục 6.2 / 6.4 dưới đây thì theo file đó: không tiền cảnh, không tường nền che trời, không đèn cam).
+Hollow Knight nổi tiếng vì **mỗi phòng có mục đích riêng, có điểm nhấn và kể chuyện bằng hình**. Áp dụng cho game này (nguyên tắc đầy đủ: `NGUYEN_TAC_XAY_MAP.md`):
 
 ### 6.1 Các loại phòng
 | Loại | Mục đích | Bố cục gợi ý |
 |---|---|---|
 | **Hành lang** | Di chuyển, nối khu | Dài ngang, cao 16 ô (camera khóa dọc), 1–2 thử thách nhẹ, quái tuần tra |
-| **Giếng dọc** | Leo lên / rơi xuống | Rộng 28–32 ô, cao 2–4 màn; bệ so le mỗi ~3 ô, platform 1 chiều |
+| **Giếng dọc** | Leo lên / rơi xuống | Rộng 28–32 ô, cao 2–4 màn; gờ gắn tường so le mỗi ~3 ô (không thang zic-zắc bệ lơ lửng y hệt nhau), hoặc vách để Bám tường |
 | **Thử thách** | Dạy / kiểm tra 1 kỹ năng | Đúng quy trình: giới thiệu an toàn → dễ → kết hợp → khó |
 | **Đấu trường** | Đánh quái / boss | Sàn phẳng rộng, ít hố, có chỗ né; (sau này: khóa cửa khi vào trận) |
-| **Nghỉ / an toàn** | Thở sau phòng khó | Không quái, đèn ấm, có thể đặt checkpoint / bia kể chuyện |
+| **Nghỉ / an toàn** | Thở sau phòng khó | Không quái, đèn tông lạnh của màn (không cam), có ghế checkpoint / bia kể chuyện |
 | **Bí mật / phần thưởng** | Thưởng người tò mò | Lối vào khuất (sau tường giả, dưới platform 1 chiều, đầu giếng), có vật phẩm |
 
 **Nhịp độ**: xen kẽ *khó → nghỉ → khó*. Không đặt 3 phòng khó liền nhau.
 
 ### 6.2 Bố cục hình ảnh mỗi phòng (từ xa → gần)
 1. **Nền xa** (parallax trong LevelEssentials): trời, núi, tháp – tương phản thấp.
-2. **Tường sau** (`Tilemap_BackDeco`): tối hơn mặt đất, có ống, cửa sổ, máy móc – cho cảm giác "bên trong một công trình".
-3. **Mặt đất** (`Tilemap_Ground`): rõ nhất, viền sáng mặt trên để người chơi đọc ngay chỗ đứng được.
-4. **Tiền cảnh** (`Tilemap_FrontDeco`, cột/xích màu gần đen) che một phần màn hình – chiều sâu kiểu Hollow Knight. **Không che đường đi và quái.**
+2. **Máy móc / trang trí sau đất** (prefab, không va chạm): tối và nhạt hơn mặt đất, không viền sáng. **Không dùng tường nền che trời** (`Tilemap_BackDeco`) – giữ nền xa lộ ra.
+3. **Mặt đất** (`Tilemap_Ground`): thân gần đen, ít chi tiết; **viền sáng mặt trên** để đọc ngay chỗ đứng được. Nền xa phải sáng hơn đất.
+4. **Không dùng tiền cảnh** (cột/xích che trước nhân vật) – chủ project bỏ.
 
 ### 6.3 Ánh sáng dẫn đường
-- Bóng tối (VisionMask) che phần xa → **đặt đèn ở nơi muốn người chơi đi tới**: lối ra, gờ cao, bí mật nửa kín nửa hở.
+- Bóng tối (VisionMask) che phần xa → **đặt đèn ở nơi muốn người chơi đi tới**: lối ra, gờ cao, bí mật nửa kín nửa hở. Đèn tông lạnh, không cam.
 - Mỗi phòng có **một điểm nhấn** (landmark): một ngọn đèn lớn, một cỗ máy, một tượng… để người chơi nhớ "phòng có cái máy đỏ".
 
 ### 6.4 Màu theo vai trò (giữ nhất quán)
@@ -212,10 +212,10 @@ Hollow Knight nổi tiếng vì **mỗi phòng có mục đích riêng, có đi�
 | Chi tiết, sương, đèn phụ | Tím sáng, xanh tím (30%) |
 | Thứ giúp người chơi (cổng, checkpoint, vật phẩm) | **Xanh ngọc** |
 | Nguy hiểm (gai, đạn, đòn boss) | **Cam đỏ / hồng đỏ** |
-| Ánh sáng an toàn | Vàng cam ấm |
+| Ánh sáng an toàn | Đèn tông lạnh của màn (không dùng ánh sáng cam); chỗ nghỉ sáng hơn |
 
 ### 6.5 Lối vào / lối ra
-- Lối ra/vào phòng ở **mép phòng**, rõ ràng (khe hở trên tường, hành lang thẳng).
+- Lối ra/vào phòng ở **mép phòng**, rõ ràng (khe hở trên tường, hành lang thẳng, lỗ hở trên sàn). **Không giấu lối đi xuống dưới bệ** phải bấm S mới biết.
 - Ngay sau mép vào phòng mới có **≥ 3 ô đất an toàn** (người chơi vừa hết dừng, không nên rơi ngay).
 - Phòng có nhiều lối: lối chính dễ thấy, lối phụ (bí mật) khó thấy hơn.
 
@@ -231,6 +231,7 @@ Hollow Knight nổi tiếng vì **mỗi phòng có mục đích riêng, có đi�
 - [ ] Mép vào có **đất an toàn**?
 - [ ] Độ khó hợp với vị trí trong màn (sau phòng khó có phòng nghỉ)?
 - [ ] Có **một bí mật nhỏ** không (không bắt buộc, nhưng rất Hollow Knight)?
+- [ ] Mọi bệ / bẫy / quái có **vai trò** ghi rõ; không khoảng rỗng thừa, không bệ lơ lửng vô cớ (chi tiết: `NGUYEN_TAC_XAY_MAP.md`).
 
 ---
 
@@ -334,6 +335,7 @@ Thứ tự độ sáng: **tiền cảnh đen nhất → đất tối → tườn
 - **Phòng khóa không bắt buộc** (bỏ quy tắc ≥ 30% từ 2026-10-13, dựng kiểu Hollow Knight). Chỉ dùng `RoomEncounter` / phòng boss khi chủ project yêu cầu.
 - **Platform ≠ tileset:** bệ lơ lửng dùng `Prefabs/Platform/` hoặc `Prefabs/Platform/OneWayPlatform`; tilemap chỉ cho nền/tường/trần.
 - **Không tự đoán:** thiếu thông tin thiết kế thì hỏi chủ project trước (xem `AGENTS.md`).
+- **Không tiền cảnh, không tường nền che trời, không đèn cam.** Cần gạt đặt cùng màn hình với cửa nó mở. Nguyên tắc đầy đủ: `NGUYEN_TAC_XAY_MAP.md`.
 
 ---
 

@@ -1,6 +1,6 @@
 # Nguyên tắc xây map – dành cho AI dựng màn
 
-Đọc trước: `AGENTS.md` (màu, quy trình), `HUONG_DAN_BUILD_LEVEL.md` (cách dựng từng bước, thước đo nhân vật, phần "Tự dựng thêm phòng cho Level3"). File này là **nguyên tắc thiết kế**; khi mâu thuẫn với HUONG_DAN mục 6.2 / 6.4 thì theo file này (mục đó có phần đã lỗi thời).
+Đọc trước: `AGENTS.md` (màu, quy trình), `HUONG_DAN_BUILD_LEVEL.md` (cách dựng từng bước, thước đo nhân vật, phần "Tự dựng thêm phòng cho Level3"). File này là **nguyên tắc thiết kế**, khớp với HUONG_DAN mục 6.
 
 ## 0. Quy tắc cứng
 
