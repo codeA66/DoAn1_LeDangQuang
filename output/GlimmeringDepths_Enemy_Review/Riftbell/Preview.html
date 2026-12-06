@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riftbell | Glimmering Depths</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #100d18; color: #eee9f5; font-family: system-ui, sans-serif; }
+  main { max-width: 50rem; margin: auto; padding: clamp(1rem, 4vw, 2rem); }
+  h1 { margin: 0; font-size: 2rem; }
+  p { margin: .35rem 0; }
+  .subtitle { color: #c3b8d1; margin-bottom: 1rem; }
+  canvas { width: 100%; display: block; border: 1px solid #54496a; border-radius: .4rem; }
+  .controls { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; margin-top: .8rem; }
+  button, select { font: inherit; font-weight: 650; color: #13101d; background: #ded5f1; border: 0; border-radius: .3rem; padding: .44rem .72rem; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  input[type="range"] { width: 100%; margin: .85rem 0 0; accent-color: #bcabdc; }
+  :focus-visible { outline: 2px solid #e7aa59; outline-offset: 3px; }
+  #phase[data-strike="true"] { color: #ffb7a8; }
+</style>
+<main>
+  <h1>Riftbell</h1>
+  <p class="subtitle">Fault Pulse · Glimmering Depths</p>
+  <canvas id="stage" width="700" height="280" role="img" aria-label="Riftbell bám vách, đánh dấu sàn rồi làm tinh thể trồi lên tại chỗ đã đánh dấu"></canvas>
+  <div class="controls">
+    <button id="replay" type="button" disabled>Phát cú trồi</button>
+    <label>Tốc độ <select id="speed"><option value="1">1×</option><option value="0.5">0,5×</option></select></label>
+    <p id="phase" role="status">Đang tải khung hình</p>
+  </div>
+  <input id="timeline" type="range" min="0" value="0" aria-label="Tua Fault Pulse" disabled>
+</main>
+<script>
+  const cell = 512;
+  const stage = document.getElementById('stage');
+  const ctx = stage.getContext('2d');
+  const replay = document.getElementById('replay');
+  const speed = document.getElementById('speed');
+  const phase = document.getElementById('phase');
+  const timeline = document.getElementById('timeline');
+  const hooks = [[106, 106], [106, 106], [106, 105], [106, 107], [106, 108], [106, 107]];
+  const fissure = [[260, 406], [255, 407], [253, 407], [263, 376], [252, 372], [249, 371]];
+  const beats = [
+    { label: 'Bám vách', body: 0, effect: -1, duration: 120 },
+    { label: 'Vết nứt hiện ra', body: 1, effect: 0, duration: 150 },
+    { label: 'Báo đòn · vết nứt sáng lên', body: 2, effect: 1, duration: 350 },
+    { label: 'Tinh thể bắt đầu trồi', body: 3, effect: 2, duration: 80, strike: true },
+    { label: 'Tinh thể trồi hết', body: 3, effect: 3, duration: 140, strike: true },
+    { label: 'Tinh thể rút xuống', body: 4, effect: 4, duration: 120 },
+    { label: 'Hé vỏ · có thể áp sát', body: 4, effect: 5, duration: 180 },
+    { label: 'Khép vỏ', body: 5, effect: -1, duration: 140 }
+  ];
+  const total = beats.reduce((sum, beat) => sum + beat.duration, 0);
+  timeline.max = total;
+
+  function load(path) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => image.naturalWidth === cell * 3 && image.naturalHeight === cell * 2
+        ? resolve(image) : reject(new Error('Kích thước sheet không khớp'));
+      image.onerror = reject;
+      image.src = path;
+    });
+  }
+
+  function drawSprite(image, frame, anchor, x, y, scale) {
+    ctx.drawImage(image, frame % 3 * cell, Math.floor(frame / 3) * cell, cell, cell,
+      x - anchor[0] * scale, y - anchor[1] * scale, cell * scale, cell * scale);
+  }
+
+  function drawScene() {
+    ctx.fillStyle = '#211a35';
+    ctx.fillRect(0, 0, stage.width, stage.height);
+    ctx.fillStyle = '#28203d';
+    ctx.fillRect(555, 0, 80, 227);
+    ctx.fillStyle = '#141120';
+    ctx.fillRect(0, 0, 146, 227);
+    ctx.fillRect(0, 227, stage.width, 53);
+    ctx.fillStyle = '#59506b';
+    ctx.fillRect(145, 0, 2, 227);
+    ctx.fillStyle = '#746683';
+    ctx.fillRect(0, 227, stage.width, 2);
+  }
+
+  Promise.all([load('Riftbell_Cast.png'), load('Riftbell_FaultPulse.png')]).then(([bodySheet, pulseSheet]) => {
+    let previousBeat;
+    let elapsed = 0;
+    let playing = false;
+    let previousTime;
+
+    function drawAt(time) {
+      let end = 0;
+      const beat = beats.find(item => time < (end += item.duration)) ?? beats.at(-1);
+      if (beat !== previousBeat) {
+        drawScene();
+        drawSprite(bodySheet, beat.body, hooks[beat.body], 146, 77, .36);
+        if (beat.effect >= 0) drawSprite(pulseSheet, beat.effect, fissure[beat.effect], 475, 227, .42);
+        phase.textContent = beat.label;
+        phase.dataset.strike = String(Boolean(beat.strike));
+        stage.dataset.body = String(beat.body);
+        stage.dataset.effect = String(beat.effect);
+        previousBeat = beat;
+      }
+      timeline.value = Math.round(time);
+    }
+
+    replay.disabled = timeline.disabled = false;
+    drawAt(0);
+    replay.addEventListener('click', () => { elapsed = 0; playing = true; drawAt(elapsed); });
+    timeline.addEventListener('input', () => { playing = false; elapsed = Number(timeline.value); drawAt(elapsed); });
+    function tick(time) {
+      const delta = Math.min(50, time - (previousTime ?? time));
+      previousTime = time;
+      if (playing) {
+        elapsed = Math.min(total, elapsed + delta * Number(speed.value));
+        drawAt(elapsed);
+        if (elapsed === total) playing = false;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }).catch(() => { phase.textContent = 'Không tải được hình. Mở Preview.html cùng hai tệp PNG.'; });
+</script>
+</html>

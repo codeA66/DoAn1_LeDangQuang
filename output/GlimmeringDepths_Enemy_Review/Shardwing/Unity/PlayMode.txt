@@ -1,0 +1,8 @@
+Unity 6000.5.0f1, fixed step 0.020s, one enemy in R07 Counterweight Drop, spawn (-26.40, -7.35, 0.00), floor -11.00
+Hover: all six poses, reverses direction, held altitude and hitbox disabled
+Dive right: poses 1,2,3,4,5,6, active 0.500..0.620s, distance 3.04, descent 2.28
+Dive left: poses 1,2,3,4,5,6, active 0.500..0.620s, distance 3.04, descent 2.29
+Dive with wall: poses 1,2,3,4,5,6, active -1.000..-1.000s, distance 0.22, descent 0.08
+Active dive interrupted by hit; disable clears hitbox; reset restores hover and health
+Real PlayerHealth 5->4, once in pose 4
+PASS

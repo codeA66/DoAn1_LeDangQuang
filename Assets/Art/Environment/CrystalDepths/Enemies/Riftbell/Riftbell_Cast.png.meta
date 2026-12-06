@@ -1,0 +1,434 @@
+fileFormatVersion: 2
+guid: 6e5ab0d454e8a794ca24f682f132f79b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7792935931197771241
+    second: Riftbell_Cast_0
+  - first:
+      213: 1783814931039715781
+    second: Riftbell_Cast_1
+  - first:
+      213: -1926328436981290426
+    second: Riftbell_Cast_2
+  - first:
+      213: -5991976619356750838
+    second: Riftbell_Cast_3
+  - first:
+      213: -3335190189529796881
+    second: Riftbell_Cast_4
+  - first:
+      213: -6692071868126612811
+    second: Riftbell_Cast_5
+  - first:
+      213: -7864680980888246941
+    second: Riftbell_Cast_6
+  - first:
+      213: -8868130075466086651
+    second: Riftbell_Cast_7
+  - first:
+      213: -7355417889608710910
+    second: Riftbell_Cast_8
+  - first:
+      213: 3564606875947551236
+    second: Riftbell_Cast_9
+  - first:
+      213: 7893574610050228880
+    second: Riftbell_Cast_10
+  - first:
+      213: -1534656795309762416
+    second: Riftbell_Cast_11
+  - first:
+      213: -8435846393803757978
+    second: Riftbell_Cast_12
+  - first:
+      213: 8059644545872642479
+    second: Riftbell_Cast_13
+  - first:
+      213: -6299117269467252052
+    second: Riftbell_Cast_14
+  - first:
+      213: 6413075577028194099
+    second: Riftbell_Cast_15
+  - first:
+      213: 4119464034664146694
+    second: Riftbell_Cast_16
+  - first:
+      213: -4559596692149924376
+    second: Riftbell_Cast_17
+  - first:
+      213: -4370331594397306657
+    second: Riftbell_Cast_18
+  - first:
+      213: 702104312062493370
+    second: Riftbell_Cast_19
+  - first:
+      213: -2389621711786538836
+    second: Riftbell_Cast_20
+  - first:
+      213: -167680469965361907
+    second: Riftbell_Cast_21
+  - first:
+      213: 4364710374651435736
+    second: Riftbell_Cast_22
+  - first:
+      213: -4413387131423800850
+    second: Riftbell_Cast_23
+  - first:
+      213: 4124394761935903059
+    second: Riftbell_Cast_24
+  - first:
+      213: -5685470328323642064
+    second: Riftbell_Cast_25
+  - first:
+      213: 3780163547867140649
+    second: Riftbell_Cast_26
+  - first:
+      213: -2471652394080981281
+    second: Riftbell_Cast_27
+  - first:
+      213: 5865726561869298644
+    second: Riftbell_Cast_28
+  - first:
+      213: -3464750849328552664
+    second: Riftbell_Cast_29
+  - first:
+      213: -3508778720154792975
+    second: Riftbell_Cast_30
+  - first:
+      213: 8776884758060614603
+    second: Riftbell_Cast_31
+  - first:
+      213: -7785277847030365383
+    second: Riftbell_Cast_32
+  - first:
+      213: -7567496940525269625
+    second: Riftbell_Cast_33
+  - first:
+      213: -1226900421177765401
+    second: Riftbell_Cast_34
+  - first:
+      213: 2927573552425201367
+    second: Riftbell_Cast_35
+  - first:
+      213: -6982608373962442154
+    second: Riftbell_Cast_36
+  - first:
+      213: 401503649429743490
+    second: Riftbell_Cast_37
+  - first:
+      213: -3525292130708325194
+    second: Riftbell_Cast_38
+  - first:
+      213: -4121315247732653154
+    second: Riftbell_Cast_39
+  - first:
+      213: 5321457235242256484
+    second: Riftbell_Cast_40
+  - first:
+      213: 2191879923707249367
+    second: Riftbell_Cast_41
+  - first:
+      213: 1848182186071676567
+    second: Riftbell_Cast_42
+  - first:
+      213: -7541370740870424862
+    second: Riftbell_Cast_43
+  - first:
+      213: 7276001961387106320
+    second: Riftbell_Cast_44
+  - first:
+      213: 6368535911267372596
+    second: Riftbell_Cast_45
+  - first:
+      213: 2350033383706679632
+    second: Riftbell_Cast_46
+  - first:
+      213: 6157390628814353854
+    second: Riftbell_Cast_47
+  - first:
+      213: 1074505340226605167
+    second: Riftbell_Cast_48
+  - first:
+      213: 1781150258402563790
+    second: Riftbell_Cast_49
+  - first:
+      213: -5514606390785049269
+    second: Riftbell_Cast_50
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Riftbell_Cast_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.20703125, y: 0.79296875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b128cb96d4bec3c45b5189d140e6bd65
+      internalID: 1489019607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_Cast_02
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.20703125, y: 0.79296875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 906afdd3c9e5b4949bea7cda39019321
+      internalID: -2085101329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_Cast_03
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.20703125, y: 0.7949219}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b9e5028f00846042bf9b18951fc52d2
+      internalID: -480905577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_Cast_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.20703125, y: 0.7910156}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56c659b2afe08c54494e8b513c4cbb13
+      internalID: 202219084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_Cast_05
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.20703125, y: 0.7890625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aefbff56ae1fdd42a0ef7268e5b0833
+      internalID: -772164681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_Cast_06
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.20703125, y: 0.7910156}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55c6aa416528f8d40965903c533aba7e
+      internalID: 1587979770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0925299c8508eea46be6beb9ce906d07
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Riftbell_Cast_01: 1489019607
+      Riftbell_Cast_02: -2085101329
+      Riftbell_Cast_03: -480905577
+      Riftbell_Cast_04: 202219084
+      Riftbell_Cast_05: -772164681
+      Riftbell_Cast_06: 1587979770
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

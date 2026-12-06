@@ -1,0 +1,135 @@
+<section id="level4-map">
+  <h2>Level4 Glimmering Depths</h2>
+  <div class="viz-row level4-controls">
+    <label class="form-label" for="level4-room">Xem phòng</label>
+    <select class="form-select" id="level4-room">
+      <option value="">Toàn bộ Level4</option>
+    </select>
+  </div>
+  <svg id="level4-drawing" role="img" aria-label="Sơ đồ vị trí và lối nối 12 phòng của Level4"></svg>
+  <p id="level4-room-detail" aria-live="polite"></p>
+  <ul class="viz-row level4-legend">
+    <li><span class="level4-main" aria-hidden="true">→</span> Tuyến chính</li>
+    <li><span class="level4-secret" aria-hidden="true">┄</span> Lối bí mật</li>
+    <li><span class="level4-hazard" aria-hidden="true">▲</span> Bẫy</li>
+    <li><span class="level4-benefit" aria-hidden="true">◆</span> Kỹ năng</li>
+    <li><span class="level4-rest" aria-hidden="true">■</span> Ghế</li>
+  </ul>
+</section>
+<style>
+  #level4-map { color: var(--foreground); }
+  #level4-map .level4-controls { margin: calc(var(--font-size-base) * .5) 0; }
+  #level4-map svg { display: block; width: 100%; }
+  #level4-map .level4-legend { list-style: none; padding: 0; margin: calc(var(--font-size-base) * .5) 0 0; }
+  #level4-map .level4-legend li { white-space: nowrap; }
+  #level4-map .level4-main { color: var(--foreground); }
+  #level4-map .level4-secret { color: var(--purple); }
+  #level4-map .level4-hazard { color: var(--red); }
+  #level4-map .level4-benefit { color: var(--green); }
+  #level4-map .level4-rest { color: var(--yellow); }
+</style>
+<script type="application/json" id="level4-map-data">{"rooms":[{"code":"R01","name":"Crystal Intake","bounds":[0,0,34,20],"tiles":[[0,0,34],[0,1,34],[0,2,34],[0,3,15],[26,3,8],[0,4,15],[26,4,8],[0,5,15],[26,5,8],[0,6,15],[26,6,8],[0,18,34],[0,19,34]],"detail":"Cửa vào và ghế trước hố gai."},{"code":"R02","name":"Bounce Alcove","bounds":[34,0,74,20],"tiles":[[34,0,40],[34,1,40],[34,2,40],[34,3,8],[45,3,4],[54,3,3],[61,3,4],[67,3,7],[34,4,8],[45,4,4],[54,4,3],[61,4,4],[67,4,7],[34,5,8],[61,5,4],[67,5,7],[34,6,8],[67,6,7],[52,12,6],[52,13,6],[52,14,6],[52,15,6],[52,16,6],[52,17,6],[34,18,40],[34,19,40]],"detail":"Nhặt Spike Bounce cạnh đoạn vượt gai."},{"code":"R03","name":"Broken Tramway","bounds":[74,0,112,20],"tiles":[[74,0,30],[109,0,3],[74,1,30],[109,1,3],[74,2,30],[109,2,3],[74,3,8],[99,3,5],[109,3,3],[74,4,8],[99,4,5],[109,4,3],[74,5,8],[99,5,5],[109,5,3],[74,6,8],[99,6,5],[109,6,3],[109,7,3],[109,8,3],[109,9,3],[109,10,3],[109,11,3],[109,12,3],[109,13,3],[109,14,3],[109,15,3],[109,16,3],[109,17,3],[74,18,38],[74,19,38]],"detail":"Tia tinh thể và bệ lật trên đường đến giếng R04."},{"code":"R04","name":"The Deep Shaft","bounds":[74,-32,112,0],"tiles":[[74,-32,38],[74,-31,38],[74,-30,38],[74,-29,38],[74,-28,6],[91,-28,4],[101,-28,11],[74,-27,6],[91,-27,4],[101,-27,11],[74,-26,6],[91,-26,4],[111,-26,1],[74,-25,6],[91,-25,4],[111,-25,1],[74,-24,6],[91,-24,4],[111,-24,1],[74,-23,6],[111,-23,1],[74,-22,6],[111,-22,1],[74,-21,6],[111,-21,1],[74,-20,6],[111,-20,1],[74,-19,6],[111,-19,1],[74,-18,6],[100,-18,3],[111,-18,1],[74,-17,6],[100,-17,3],[111,-17,1],[74,-16,6],[100,-16,3],[111,-16,1],[74,-15,6],[100,-15,3],[111,-15,1],[74,-14,6],[100,-14,3],[111,-14,1],[74,-13,6],[100,-13,3],[111,-13,1],[74,-12,6],[100,-12,3],[111,-12,1],[100,-11,3],[111,-11,1],[100,-10,3],[111,-10,1],[92,-9,4],[100,-9,3],[111,-9,1],[92,-8,4],[100,-8,3],[111,-8,1],[92,-7,4],[100,-7,3],[111,-7,1],[92,-6,4],[100,-6,3],[111,-6,1],[92,-5,4],[100,-5,3],[111,-5,1],[92,-4,4],[100,-4,3],[111,-4,1],[74,-3,30],[109,-3,3],[74,-2,30],[109,-2,3],[74,-1,30],[109,-1,3]],"detail":"Nhặt Double Jump ở đáy giếng. Ra bên trái sang R05."},{"code":"R05","name":"Split Quarry","bounds":[25,-32,74,0],"tiles":[[25,-32,49],[25,-31,49],[25,-30,49],[25,-29,49],[25,-28,49],[25,-27,8],[42,-27,3],[54,-27,3],[61,-27,13],[25,-26,8],[42,-26,3],[54,-26,3],[61,-26,13],[25,-25,8],[42,-25,3],[54,-25,3],[61,-25,13],[25,-24,8],[42,-24,3],[54,-24,3],[61,-24,13],[25,-23,8],[42,-23,3],[54,-23,3],[61,-23,13],[25,-22,8],[42,-22,3],[54,-22,3],[61,-22,13],[25,-21,8],[42,-21,3],[54,-21,3],[61,-21,13],[25,-20,8],[42,-20,3],[54,-20,3],[61,-20,13],[25,-19,8],[42,-19,3],[61,-19,13],[25,-18,8],[42,-18,3],[65,-18,9],[25,-17,8],[65,-17,9],[25,-16,8],[65,-16,9],[25,-15,8],[65,-15,9],[25,-14,8],[65,-14,9],[25,-13,8],[65,-13,9],[25,-12,8],[65,-12,9],[33,-7,5],[47,-7,5],[33,-6,5],[47,-6,5],[33,-5,5],[47,-5,5],[33,-4,5],[47,-4,5],[25,-3,49],[25,-2,49],[25,-1,49]],"detail":"Ghế cạnh phía vào từ R04. Ra bên trái sang R06."},{"code":"R06","name":"Rail Crossing","bounds":[-15,-32,25,0],"tiles":[[-15,-32,40],[-15,-31,40],[-15,-30,40],[-15,-29,40],[-15,-28,40],[-15,-27,40],[-15,-26,40],[-15,-25,40],[-15,-24,40],[-15,-23,40],[-15,-22,40],[-15,-21,40],[-15,-20,6],[-5,-20,3],[3,-20,4],[13,-20,4],[19,-20,6],[-15,-19,6],[-5,-19,3],[3,-19,4],[13,-19,4],[19,-19,6],[-15,-18,6],[-5,-18,3],[3,-18,4],[13,-18,4],[19,-18,6],[-15,-17,6],[-5,-17,3],[3,-17,4],[13,-17,4],[19,-17,6],[-15,-16,6],[3,-16,4],[13,-16,4],[19,-16,6],[-15,-15,6],[3,-15,4],[19,-15,6],[-15,-14,6],[3,-14,4],[19,-14,6],[-15,-13,6],[3,-13,4],[19,-13,6],[-15,-12,6],[19,-12,6],[-15,-7,2],[23,-7,2],[-15,-6,2],[23,-6,2],[-15,-5,2],[23,-5,2],[-15,-4,2],[23,-4,2],[-15,-3,40],[-15,-2,40],[-15,-1,40]],"detail":"Hai tia dọc, hai bệ lật và gờ đá giữa."},{"code":"R07","name":"Counterweight Drop","bounds":[-53,-32,-15,0],"tiles":[[-53,-32,9],[-38,-32,23],[-53,-31,9],[-38,-31,23],[-53,-30,9],[-38,-30,23],[-53,-29,9],[-38,-29,23],[-53,-28,9],[-38,-28,23],[-53,-27,9],[-38,-27,23],[-53,-26,5],[-38,-26,23],[-53,-25,5],[-38,-25,23],[-53,-24,5],[-38,-24,23],[-53,-23,5],[-38,-23,23],[-53,-22,9],[-38,-22,23],[-53,-21,9],[-38,-21,23],[-53,-20,9],[-33,-20,18],[-53,-19,9],[-33,-19,18],[-53,-18,9],[-33,-18,18],[-53,-17,9],[-33,-17,18],[-53,-16,9],[-33,-16,18],[-53,-15,9],[-38,-15,23],[-53,-14,9],[-38,-14,23],[-53,-13,9],[-38,-13,23],[-53,-12,9],[-38,-12,23],[-53,-8,2],[-53,-7,2],[-17,-7,2],[-53,-6,2],[-17,-6,2],[-53,-5,2],[-17,-5,2],[-53,-4,2],[-17,-4,2],[-53,-3,38],[-53,-2,38],[-53,-1,38]],"detail":"Rơi qua hai tia ngang. Vách ở bờ trái mở sang S01."},{"code":"R08","name":"Shear Tunnel","bounds":[-53,-54,-15,-32],"tiles":[[-53,-54,38],[-53,-53,38],[-53,-52,38],[-53,-51,38],[-53,-50,38],[-53,-49,15],[-36,-49,3],[-27,-49,4],[-20,-49,5],[-53,-48,15],[-36,-48,3],[-27,-48,4],[-20,-48,5],[-53,-47,15],[-36,-47,3],[-20,-47,5],[-53,-46,15],[-36,-46,3],[-20,-46,5],[-53,-45,15],[-20,-45,5],[-53,-44,15],[-53,-43,15],[-53,-42,15],[-53,-41,15],[-53,-40,15],[-17,-40,2],[-53,-39,15],[-35,-39,7],[-17,-39,2],[-53,-38,15],[-35,-38,7],[-22,-38,2],[-17,-38,2],[-53,-37,15],[-35,-37,7],[-22,-37,2],[-17,-37,2],[-53,-36,2],[-35,-36,7],[-22,-36,2],[-17,-36,2],[-53,-35,2],[-35,-35,7],[-22,-35,2],[-17,-35,2],[-53,-34,9],[-38,-34,23],[-53,-33,9],[-38,-33,23]],"detail":"Trần gai thấp. Pogo qua rãnh và dash sang R09."},{"code":"R09","name":"Winch Gallery","bounds":[-15,-56,25,-32],"tiles":[[-15,-56,22],[12,-56,13],[-15,-55,22],[12,-55,13],[-15,-54,22],[12,-54,13],[-15,-53,22],[12,-53,13],[-15,-52,22],[12,-52,13],[-15,-51,22],[12,-51,13],[-15,-50,22],[12,-50,13],[-15,-49,22],[12,-49,13],[-15,-48,22],[12,-48,13],[-15,-47,22],[12,-47,13],[-15,-46,22],[12,-46,13],[-15,-45,22],[12,-45,13],[-4,-44,11],[12,-44,13],[-4,-43,11],[16,-43,9],[1,-42,6],[16,-42,9],[1,-41,6],[20,-41,5],[-15,-40,2],[1,-40,6],[20,-40,5],[-15,-39,2],[-15,-38,2],[-15,-37,2],[-15,-36,2],[-15,-35,2],[23,-35,2],[-15,-34,40],[-15,-33,40]],"detail":"Ghế ở gờ cửa vào. Hốc cạnh ray dẫn xuống S02."},{"code":"R10","name":"Prism Lock","bounds":[25,-61,67,-32],"tiles":[[25,-61,42],[34,-60,33],[34,-59,33],[34,-58,33],[34,-57,33],[25,-56,4],[34,-56,33],[25,-55,4],[34,-55,33],[25,-54,4],[34,-54,1],[36,-54,4],[43,-54,3],[55,-54,3],[60,-54,7],[25,-53,4],[34,-53,1],[36,-53,4],[43,-53,3],[55,-53,3],[60,-53,7],[25,-52,4],[34,-52,1],[36,-52,4],[43,-52,3],[55,-52,3],[60,-52,7],[25,-51,4],[34,-51,1],[36,-51,4],[43,-51,3],[55,-51,3],[60,-51,7],[25,-50,4],[34,-50,1],[36,-50,4],[43,-50,3],[55,-50,3],[60,-50,7],[25,-49,4],[34,-49,1],[36,-49,4],[43,-49,3],[55,-49,3],[60,-49,7],[25,-48,4],[34,-48,1],[36,-48,4],[43,-48,3],[55,-48,3],[60,-48,7],[25,-47,4],[34,-47,1],[43,-47,3],[55,-47,3],[60,-47,7],[25,-46,4],[34,-46,1],[43,-46,3],[55,-46,3],[60,-46,7],[25,-45,4],[34,-45,1],[43,-45,3],[60,-45,7],[25,-44,4],[34,-44,1],[43,-44,3],[60,-44,7],[25,-43,4],[34,-43,1],[60,-43,7],[25,-42,4],[34,-42,1],[60,-42,7],[25,-41,4],[34,-41,1],[60,-41,7],[25,-40,4],[34,-40,1],[60,-40,7],[66,-39,1],[66,-38,1],[66,-37,1],[66,-36,1],[54,-35,5],[66,-35,1],[25,-34,42],[25,-33,42]],"detail":"Hai cụm bẫy có đảo đá ở giữa. Thang từ S02 lên đầu phòng."},{"code":"S01","name":"Sealed Cache","bounds":[-83,-24,-53,-6],"tiles":[[-83,-24,30],[-83,-23,30],[-83,-22,30],[-83,-21,30],[-83,-20,7],[-68,-20,5],[-62,-20,9],[-83,-19,7],[-68,-19,5],[-62,-19,9],[-83,-18,7],[-68,-18,5],[-62,-18,9],[-83,-17,7],[-62,-17,9],[-83,-16,7],[-62,-16,9],[-83,-15,7],[-62,-15,9],[-83,-14,7],[-62,-14,9],[-83,-13,2],[-62,-13,9],[-83,-12,2],[-62,-12,9],[-83,-11,2],[-83,-10,2],[-83,-9,2],[-83,-8,30],[-83,-7,30]],"detail":"Phá vách từ R07. Nhận 20 Shards một lần rồi quay lại qua cửa cũ."},{"code":"S02","name":"Service Bypass","bounds":[-7,-74,25,-56],"tiles":[[-7,-74,32],[-7,-73,32],[-7,-72,32],[-7,-71,32],[-7,-70,32],[-7,-69,2],[14,-69,11],[-7,-68,2],[14,-68,11],[-7,-67,2],[14,-67,11],[-7,-66,2],[18,-66,7],[-7,-65,2],[18,-65,7],[-7,-64,2],[18,-64,7],[-7,-63,2],[22,-63,3],[-7,-62,2],[22,-62,3],[-7,-61,2],[22,-61,3],[-7,-60,2],[-7,-59,2],[-7,-58,14],[12,-58,10],[-7,-57,14],[12,-57,13]],"detail":"Đi từ hốc ở R09 qua hầm tới thang bảo trì lên đầu R10."}],"bounds":[-83,-74,112,20],"marks":[{"room":"R02","at":[55.5,5.0],"kind":"spikes","inverted":false,"length":3},{"room":"R09","at":[-9.7,-44.0],"kind":"bench"},{"room":"R06","at":[18.0,-20.0],"kind":"spikes","inverted":false,"length":2},{"room":"R05","at":[51.0,-17.25],"kind":"platform","length":1.8},{"room":"R03","at":[89.0,3.7],"kind":"laser","end":[89.0,14.0]},{"room":"R05","at":[49.5,-27.0],"kind":"spikes","inverted":false,"length":9},{"room":"R02","at":[66.0,3.0],"kind":"spikes","inverted":false,"length":2},{"room":"R08","at":[-21.5,-49.0],"kind":"spikes","inverted":false,"length":3},{"room":"R06","at":[10.0,-20.0],"kind":"spikes","inverted":false,"length":6},{"room":"R02","at":[43.5,3.0],"kind":"spikes","inverted":false,"length":3},{"room":"R05","at":[35.5,-7.0],"kind":"spikes","inverted":false,"length":5},{"room":"R01","at":[20.5,3.0],"kind":"spikes","inverted":false,"length":11},{"room":"S01","at":[-64.5,-14.07],"kind":"platform","length":3.0},{"room":"R02","at":[47.0,5.0],"kind":"spikes","inverted":false,"length":4},{"room":"R02","at":[59.0,7.75],"kind":"platform","length":1.8},{"room":"R05","at":[71.0,-11.0],"kind":"bench"},{"room":"R10","at":[31.5,-39.07],"kind":"platform","length":5.0},{"room":"R06","at":[15.0,-15.0],"kind":"spikes","inverted":false,"length":4},{"room":"R08","at":[-21.0,-38.0],"kind":"spikes","inverted":false,"length":2},{"room":"R06","at":[-1.0,-13.25],"kind":"platform","length":1.8},{"room":"R10","at":[41.5,-54.0],"kind":"spikes","inverted":false,"length":3},{"room":"R07","at":[-38.3,-21.0],"kind":"laser","end":[-43.7,-21.0]},{"room":"S01","at":[-65.5,-17.0],"kind":"spikes","inverted":false,"length":5},{"room":"R02","at":[51.0,6.75],"kind":"platform","length":1.8},{"room":"R10","at":[56.5,-45.0],"kind":"spikes","inverted":false,"length":3},{"room":"R04","at":[84.0,-14.07],"kind":"platform","length":2.0},{"room":"R04","at":[89.5,-18.07],"kind":"platform","length":3.0},{"room":"R08","at":[-30.0,-49.0],"kind":"spikes","inverted":false,"length":6},{"room":"R10","at":[56.3,-44.3],"kind":"laser","end":[56.3,-37.8]},{"room":"R05","at":[55.5,-19.0],"kind":"spikes","inverted":false,"length":3},{"room":"R04","at":[86.5,-28.0],"kind":"spikes","inverted":false,"length":9},{"room":"R06","at":[9.0,-19.3],"kind":"laser","end":[9.0,-7.0]},{"room":"R05","at":[49.5,-7.0],"kind":"spikes","inverted":false,"length":5},{"room":"R08","at":[-30.0,-45.07],"kind":"platform","length":2.0},{"room":"R04","at":[105.5,-26.0],"kind":"skill"},{"room":"R05","at":[37.5,-27.0],"kind":"spikes","inverted":false,"length":9},{"room":"R02","at":[59.0,3.0],"kind":"spikes","inverted":false,"length":4},{"room":"R03","at":[90.5,3.0],"kind":"spikes","inverted":false,"length":17},{"room":"R08","at":[-31.5,-39.0],"kind":"spikes","inverted":false,"length":7},{"room":"R09","at":[8.5,-41.07],"kind":"platform","length":3.0},{"room":"R05","at":[59.0,-27.0],"kind":"spikes","inverted":false,"length":4},{"room":"S01","at":[-72.0,-20.0],"kind":"spikes","inverted":false,"length":8},{"room":"R01","at":[19.5,5.93],"kind":"platform","length":3.0},{"room":"R06","at":[-3.5,-16.0],"kind":"spikes","inverted":false,"length":3},{"room":"R01","at":[23.5,3.7],"kind":"laser","end":[23.5,14.0]},{"room":"R06","at":[10.0,-13.25],"kind":"platform","length":1.8},{"room":"R05","at":[39.0,-26.3],"kind":"laser","end":[39.0,-11.0]},{"room":"R10","at":[50.0,-42.25],"kind":"platform","length":1.8},{"room":"R10","at":[59.0,-54.0],"kind":"spikes","inverted":false,"length":2},{"room":"R03","at":[103.0,11.0],"kind":"laser","end":[92.0,11.0]},{"room":"S01","at":[-62.5,-20.0],"kind":"spikes","inverted":false,"length":1},{"room":"R02","at":[39.0,7.0],"kind":"skill"},{"room":"R08","at":[-25.0,-47.0],"kind":"spikes","inverted":false,"length":4},{"room":"R08","at":[-37.0,-49.0],"kind":"spikes","inverted":false,"length":2},{"room":"R02","at":[63.0,6.0],"kind":"spikes","inverted":false,"length":4},{"room":"R04","at":[99.0,-13.0],"kind":"laser","end":[85.75,-13.0]},{"room":"R03","at":[85.5,5.93],"kind":"platform","length":3.0},{"room":"R03","at":[97.0,5.75],"kind":"platform","length":1.8},{"room":"R05","at":[63.0,-18.0],"kind":"spikes","inverted":false,"length":4},{"room":"R02","at":[51.5,3.0],"kind":"spikes","inverted":false,"length":5},{"room":"R05","at":[53.0,-26.3],"kind":"laser","end":[53.0,-9.0]},{"room":"R07","at":[-43.7,-27.5],"kind":"laser","end":[-38.3,-27.5]},{"room":"R04","at":[94.0,-9.0],"kind":"spikes","inverted":false,"length":4},{"room":"R10","at":[38.0,-47.0],"kind":"spikes","inverted":false,"length":4},{"room":"R01","at":[4.1,7.0],"kind":"bench"},{"room":"R06","at":[-4.0,-15.3],"kind":"laser","end":[-4.0,-6.0]},{"room":"R10","at":[47.0,-37.2],"kind":"laser","end":[35.3,-37.2]},{"room":"R06","at":[0.5,-20.0],"kind":"spikes","inverted":false,"length":5},{"room":"R02","at":[55.0,12.0],"kind":"spikes","inverted":false,"length":6},{"room":"R10","at":[56.5,-35.0],"kind":"spikes","inverted":false,"length":5},{"room":"R06","at":[-7.0,-20.0],"kind":"spikes","inverted":false,"length":4},{"room":"R10","at":[38.0,-42.25],"kind":"platform","length":1.8},{"room":"R04","at":[98.0,-22.07],"kind":"platform","length":2.0},{"room":"R10","at":[35.5,-54.0],"kind":"spikes","inverted":false,"length":1},{"room":"R05","at":[59.0,-15.25],"kind":"platform","length":1.8},{"room":"R04","at":[81.0,-20.0],"kind":"laser","end":[96.0,-20.0]},{"room":"R04","at":[93.0,-23.0],"kind":"spikes","inverted":false,"length":4},{"room":"R03","at":[92.0,7.75],"kind":"platform","length":1.8},{"room":"R10","at":[50.5,-54.0],"kind":"spikes","inverted":false,"length":9}],"links":[{"from":[29,8.4],"to":[39,8.4],"secret":false},{"from":[69,8.4],"to":[79,8.4],"secret":false},{"from":[105.5,4],"to":[105.5,-5],"secret":false},{"from":[79,-9.2],"to":[69,-9.2],"secret":false},{"from":[30,-9.2],"to":[20,-9.2],"secret":false},{"from":[-10,-9.2],"to":[-20,-9.2],"secret":false},{"from":[-41,-28],"to":[-41,-35],"secret":false},{"from":[-20,-42.4],"to":[-10,-42.4],"secret":false},{"from":[20,-37.5],"to":[30,-37.5],"secret":false},{"from":[-48,-9.6],"to":[-59,-9.6],"secret":true},{"from":[9.5,-52],"to":[9.5,-61],"secret":true},{"from":[21,-58.9],"to":[31.5,-58.9],"secret":true},{"from":[31.5,-58.9],"to":[31.5,-40],"secret":true}]}</script>
+<script>
+(() => {
+  const root = document.getElementById('level4-map');
+  const selector = root.querySelector('#level4-room');
+  const svg = root.querySelector('#level4-drawing');
+  const detail = root.querySelector('#level4-room-detail');
+  const data = JSON.parse(document.getElementById('level4-map-data').textContent);
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+
+  for (const room of data.rooms) {
+    selector.add(new Option(room.code + ' ' + room.name, room.code));
+  }
+
+  function element(tag, attrs, label, parent = svg) {
+    const node = document.createElementNS(svgNamespace, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+    if (label) node.textContent = label;
+    parent.append(node);
+    return node;
+  }
+
+  function render() {
+    const selected = data.rooms.find(room => room.code === selector.value);
+    const width = Math.max(80, Math.floor(root.clientWidth));
+    const [left, bottom, right, top] = selected?.bounds ?? data.bounds;
+    const padding = 13;
+    const scale = Math.min((width - 2 * padding) / (right - left), 375 / (top - bottom));
+    const height = Math.ceil((top - bottom) * scale + 2 * padding);
+    const offset = (width - (right - left) * scale) / 2;
+    const xx = x => offset + (x - left) * scale;
+    const yy = y => padding + (top - y) * scale;
+    const roomSet = selected ? [selected] : data.rooms;
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.style.height = height + 'px';
+
+    for (const room of roomSet) {
+      const [l,b,r,t] = room.bounds;
+      const x = xx(l);
+      const y = yy(t);
+      const w = (r-l) * scale;
+      const h = (t-b) * scale;
+      const secret = room.code.startsWith('S');
+      const group = element('g', {'aria-label': room.code + ' ' + room.name});
+      element('rect', {x, y, width:w, height:h, fill:secret ? 'color-mix(in srgb, var(--purple) 18%, var(--background))' : 'var(--card)'}, '', group);
+      for (const [tileX,tileY,length] of room.tiles) {
+        element('rect', {x:xx(tileX), y:yy(tileY+1), width:length*scale+.2, height:scale+.2, fill:'color-mix(in srgb, var(--foreground) 31%, var(--background))'}, '', group);
+      }
+      element('rect', {x, y, width:w, height:h, fill:'none', stroke:secret ? 'var(--purple)' : 'var(--border)', 'stroke-dasharray':secret ? '4 3' : 'none'}, '', group);
+    }
+
+    function arrow(from, to, secret) {
+      const ax=xx(from[0]), ay=yy(from[1]), bx=xx(to[0]), by=yy(to[1]);
+      const angle=Math.atan2(by-ay,bx-ax);
+      const size=5;
+      const stroke=secret ? 'var(--purple)' : 'var(--foreground)';
+      element('line', {x1:ax,y1:ay,x2:bx,y2:by,stroke,'stroke-width':1.7,'stroke-dasharray':secret ? '3 2' : 'none'});
+      const tips=[angle-.63,angle+.63].map(a=>[bx-size*Math.cos(a),by-size*Math.sin(a)]);
+      element('polygon', {points:[[bx,by],...tips].map(point=>point.join(',')).join(' '),fill:stroke});
+    }
+
+    for (const mark of data.marks) {
+      if (selected && mark.room !== selected.code) continue;
+      const [x,y] = mark.at;
+      const px = xx(x), py = yy(y);
+      if (mark.kind === 'spikes') {
+        const length = Math.max(4,mark.length*scale);
+        const teeth = Math.max(1,Math.round(length/4));
+        const step = length / teeth;
+        for (let i=0;i<teeth;i++) {
+          const bx = px-length/2+i*step;
+          const dy = mark.inverted ? 3 : -3;
+          element('polygon',{points:bx+','+py+' '+(bx+step/2)+','+(py+dy)+' '+(bx+step)+','+py,fill:'var(--red)'});
+        }
+      } else if (mark.kind === 'laser') {
+        element('line',{x1:px,y1:py,x2:xx(mark.end[0]),y2:yy(mark.end[1]),stroke:'var(--red)','stroke-width':1.2,'stroke-dasharray':'3 2'});
+      } else if (mark.kind === 'bench') {
+        element('rect',{x:px-3,y:py-6,width:6,height:6,fill:'var(--yellow)'});
+      } else if (mark.kind === 'skill') {
+        element('polygon',{points:[[px,py-6],[px+5,py-1],[px,py+4],[px-5,py-1]].map(p=>p.join(',')).join(' '),fill:'var(--green)'});
+      } else if (mark.kind === 'platform') {
+        element('line',{x1:px-mark.length*scale/2,y1:py,x2:px+mark.length*scale/2,y2:py,stroke:'var(--muted-foreground)','stroke-width':2});
+      }
+    }
+
+    if (!selected) {
+      for (const link of data.links) arrow(link.from,link.to,link.secret);
+    }
+    for (const room of roomSet) {
+      const [l,b,r,t] = room.bounds;
+      const x = xx((l+r)/2);
+      const y = yy(t) + 15;
+      element('text',{x,y,'text-anchor':'middle',style:'font:500 11px system-ui; paint-order:stroke; stroke:var(--background); stroke-width:3px; stroke-linejoin:round',fill:'var(--foreground)'}, selected ? room.code+' '+room.name : room.code);
+    }
+    detail.textContent = selected
+      ? selected.code + ' · ' + selected.name + ' · ' + selected.detail
+      : 'Vào ở R01. Tuyến đi vòng qua R04–R07, rơi xuống R08 rồi sang phải tới R10.';
+  }
+
+  selector.addEventListener('change', render);
+  new ResizeObserver(render).observe(root);
+  render();
+})();
+</script>

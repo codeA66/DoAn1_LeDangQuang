@@ -249,6 +249,17 @@ Hollow Knight nổi tiếng vì **mỗi phòng có mục đích riêng, có đi�
 
 ---
 
+### Bố trí bẫy ở Glimmering Depths
+
+- Trong `Level4`, đặt bệ và bẫy vào phòng tương ứng trong `Room Content`. Dùng `FlipPlatform` cho bệ lật và `OneWayPlatform` cho bệ một chiều. Hai loại đều đặt bằng prefab, tách khỏi `Tilemap_Ground`.
+- Đặt `CrystalLaser` với đầu phát ở gốc và xoay trục X cục bộ về hướng tia. Khi đổi tầm bắn, kéo tâm `Beam` đến giữa đoạn phát, đặt cùng chiều rộng cho `SpriteRenderer.size.x` và `BoxCollider2D.size.x`. Đặt `Phase Delay` là 1,10 s cho tia B. Chừa chỗ chờ ngoài tia đang hoạt động.
+- Tuyến Level4 đã mở từ biên trái R05 qua R06–R10. Điểm nối tiếp là `R10 Prism Lock/Next Room Connection` ở biên phải. Đặt bounds `Room` mới sát biên phòng hiện có, mở hai phía của đường nối và kiểm tra collider tại đúng cao độ người chơi đi qua.
+- Với một kho bí mật như S01, đặt collider đất của tường riêng với trigger nhận đòn và đặt ID cố định cho tường và phần thưởng. Chơi thử cả lần đầu, đường quay lại và lần tải bản lưu tiếp theo. Với hốc nối như S02, lớp che chỉ là trang trí. Kiểm tra từ chỗ bước vào hốc cho đến điểm người chơi rời thang và trở lại tuyến chính.
+- Đặt `Prefabs/Enemies/Man3/RailCrawler` trên gờ đất trong `Room Content/<tên phòng>`. Gốc prefab ở chân. Chừa mặt sàn cho quái đi và người chơi né, cách mép đáp sau bẫy và ghế nghỉ. Kiểm tra từ hai hướng trong Play Mode, bao gồm lúc quái dừng húc ở tường hoặc mép vực.
+- Đặt `Prefabs/Enemies/Man3/Shardwing` lơ lửng trên một đoạn có chỗ đáp và khoảng trống để né ngang. Gốc prefab nằm ở khớp cánh. R07 dùng đoạn hành lang trước giếng tia. Kiểm tra cả lúc nhân vật đổi phía sau khi quái thu cánh và lúc quái bổ gặp một vách đất.
+- Đặt `Prefabs/Enemies/Man3/PrismGuard` bằng gốc ở chân, phía trong gờ cuối R10. Chừa đoạn đáp ngoài tầm quét và khoảng phía sau để người chơi đổi phía. Kiểm tra đòn ngang từ hai mặt và chém xuống khi dựng khiên, rồi kiểm tra lúc hạ khiên.
+- Đặt `Prefabs/Enemies/Man3/Riftbell` bằng gốc ở móc bám vách. Căn `Floor Below Mount` theo chênh cao giữa móc bám và gờ định đánh dấu. Chừa chỗ đáp trước vùng nguy hiểm và đủ sàn hai bên dấu nứt để bước ngang né. Vị trí mẫu là vách bậc cuối R09, trước lối sang R10.
+
 ## 8. Bước 6 – Vùng chết và hồi sinh
 
 1. Tạo object `KillFloor`: **Box Collider 2D** (**Is Trigger**) dài hết map, đặt dưới đáy map ~3 ô, **Add Component → Hazard Zone**.
@@ -344,7 +355,8 @@ Thứ tự độ sáng: **tiền cảnh đen nhất → đất tối → tườn
 1. Đặt `Prefabs/Level/Gate.prefab` chắn lối tắt. Lối dưới sàn thì xoay Rotation Z = 90 để cửa nằm ngang; tick **Start Closed**.
 2. Kéo `Prefabs/Level/ShortcutLever.prefab` vào **phía bên kia** đường tắt (chỉ mở được từ phía đó). Gán Gate vào `Gates`.
 3. Muốn phải dọn phòng khóa trước mới gạt được: kéo `Encounter_...` vào `Required Encounter` (đèn xanh ngọc sáng khi gạt được).
-4. Đã mở thì giữ mở khi người chơi chết; tải lại màn thì đóng.
+4. Cửa đã mở giữ trạng thái khi người chơi chết. Muốn giữ trạng thái khi tải lại màn, gán một `Save Id` duy nhất cho cần gạt, như `level4_r15_return_lock`.
+5. Với cửa song có cần gạt nhìn thấy từ hai phía, bật `Require Clear Strike Path` để cửa và địa hình trên layer `Ground` chặn cú chém xuyên qua.
 - **Sắp xếp quái trong Hierarchy:** trong nhóm `Enemies`, chèn object rỗng tên `RoomXX` (Room01, Room02...) làm tiêu đề; quái của phòng nào đặt ngay dưới tiêu đề phòng đó. Không đổi cha của quái.
 
 ## Phòng boss kiểu Hollow Knight (ví dụ Level2: R8)

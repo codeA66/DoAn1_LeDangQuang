@@ -700,7 +700,7 @@ Nếu làm Attack thành một state, đang nhảy mà chém sẽ phải thoát 
    - `filter`: chỉ layer **Enemy**, **tính cả trigger** (hình nộm/quái là trigger để người chơi đi xuyên qua).
    - Với mỗi collider: `GetComponentInParent<IDamageable>()`; dùng `HashSet` để **mỗi mục tiêu chỉ trúng 1 lần mỗi nhát**; gọi `TakeHit(HitInfo)`.
 5. **`ReactToHit()`** (chỉ 1 lần mỗi nhát dù trúng nhiều mục tiêu):
-   - Down → `vận tốc Y = jumpSpeed` (13.125) = **pogo**. `pogoSpeed` trong config > 0 thì dùng số đó.
+   - Down → **Pogo**. Chém trúng quái dùng `pogoSpeed` nếu lớn hơn 0, mặc định lấy `jumpSpeed` (13,125). Spike Bounce trên `HazardZone` ưu tiên `hazardPogoSpeed` nếu lớn hơn 0.
    - Side → `vận tốc X = ±recoilSpeed` (4) ngược hướng chém.
 6. **Vệt chém**: sprite `SlashFx` (con của Player). Có 2 cách đặt, chọn bằng `slashCentredOnHitArea` trong config:
    - **Tắt (đang dùng, cho bộ Sugawara)**: đặt `SlashFx` tại **`slashAnchor` = (0, 0.9)** = ngực nhân vật (tâm vòng cung), xoay `slashBaseAngle` (**90°**) + góc theo hướng (0 ngang · +90 lên · −90 xuống), bật `flipX` (**`slashFlipX`**). Kết quả: chém ngang là vòng cung **trước mặt quét từ trên đầu xuống dưới chân**; chém lên vòng cung trên đầu; chém xuống vòng cung dưới chân.
@@ -745,6 +745,7 @@ Chọn Player trong Scene → Gizmo đỏ vẽ 3 vùng chém để chỉnh cho k
 | `knockback` | **18** | Quái văng xa hơn (khoảng 3.6 ô với Ghoul) |
 | `hitEffectPrefab` | `HitFx` | Hiệu ứng lóe sáng + mảnh vụn khi trúng |
 | `pogoSpeed` | 0 (= jumpSpeed) | Pogo nảy cao hơn |
+| `hazardPogoSpeed` | 25,2 ô/s | Vận tốc bật của Spike Bounce trên `HazardZone`. Giá trị 0 dùng cùng quy tắc với Pogo trên quái |
 | `recoilSpeed` | 4 | Bị đẩy lùi xa hơn khi chém ngang trúng |
 | `slashVisualTime` / `slashGrow` | 0.18 / 0 | Vệt chém quét chậm hơn / nở to hơn |
 | `slashSidePush` / `slashUpPush` / `slashDownPush` | 1.1 / 0.8 / 0.7 | Vệt chém nằm xa nhân vật hơn (sửa kèm offset vùng chém) |
@@ -3019,6 +3020,91 @@ Asset hiện có (`Assets/Settings/Upgrades/`):
 - `PlayerSkills.Has` / `Unlock` đọc/ghi `SaveData.unlockedSkills` (tên enum).
 - File lưu cũ (chỉ có `wallCling` / `orbShot`) vẫn đọc được: `Has` kiểm tra thêm hai trường cũ. `JsonUtility` đọc file cũ cho danh sách rỗng (đã kiểm tra), code vẫn phòng trường hợp null.
 
+## 9g. Nền Glimmering Depths (Khu 3)
+
+Hai bộ PNG nền nét tay theo mẫu chủ project duyệt ở `Assets/Art/Environment/CrystalDepths/Background/`. Bộ hang rộng nằm trực tiếp trong thư mục; bộ giếng mỏ nằm trong thư mục con `Shaft/`. Mỗi bộ có `BG_Far.png` (1774×887, RGB) và `BG_Mid.png` / `BG_Near.png` (1672×941, RGBA). Nền gần vẫn thuộc các lớp phía sau khu vực chơi.
+
+Bộ hang rộng dùng ảnh hang tinh thể cho lớp xa, máy mỏ cũ cho lớp giữa và các mảng đá ven mép cho lớp gần. Bộ giếng mỏ để vách đá và khoảng sáng ở lớp xa, dầm/cáp ở lớp giữa, các khối đá tối ở lớp gần. Trong Level4, R01–R03 dùng bộ hang rộng, R04–R05 dùng bộ giếng mỏ. Ba lớp nền tĩnh nằm trong sorting layer `Background`, sau toàn bộ địa hình. Ảnh ghép PNG nguồn: `output/GlimmeringDepths_Backgrounds/Parallax_Review.jpg`.
+
+### Sprite nét tay Glimmering Depths
+
+Chủ project duyệt **128 px/ô và PPU 128** cho sprite Khu 3. Khi import, giữ tỉ lệ 1 ô = 1 unit. Chuẩn này dùng cho đất, bệ, gai, trang trí và vật phẩm; các ảnh nền vẫn giữ kích thước ở trên. File prompt cũ ghi 32 px/ô; các sprite nét tay đã xuất theo mật độ mới.
+
+- Đất: atlas `Assets/Art/Environment/CrystalDepths/Tiles/Crystal_Terrain_128px.png` (512×512, 4×4) và 16 tile trong `Tiles128/` (128×128 mỗi tile).
+- Bệ: `Platforms/`. Bệ một chiều có thân 128×48 px và đầu 32×48 px, mặt đứng cách đáy 32 px.
+- Gai/đạo cụ: `Hazards/` và `Decor/`. Đèn tinh thể có hai frame 128×192 xếp ngang.
+- Vật phẩm: `Assets/Art/Generated/Player/NewSkills/Pickups/`. Mỗi sheet 1024×128 gồm 8 frame 128×128 xếp ngang.
+
+Bản ghép minh họa PNG nguồn ở `output/GlimmeringDepths_Assets_Review/`. Import Level4 dùng PPU 128, Full Rect, không nén và không mipmap. Sprite gameplay lọc Point, ảnh nền lọc Bilinear.
+
+### Bệ lật và tia tinh thể
+
+Art bẫy Khu 3 đã duyệt tại `Assets/Art/Environment/CrystalDepths/Hazards/`. Import dùng **PPU 128**, các sheet cắt từ trái sang phải.
+
+| PNG | Quy cách |
+|---|---|
+| `Flip_Platform.png` | 1536×128 px, 6 khung 256×128. Khung 0 là mặt đứng, 1–4 chuyển tiếp, 5 là mặt gai. Trục hình ở giữa khung. |
+| `Laser_Crystal.png` | 384×128 px, 3 khung 128×128: chờ / báo trước / phát tia. Hướng phải; tâm tia y = 65 px tính từ mép trên ảnh. |
+| `Laser_Beam.png`, `Laser_Warning.png` | 128×32 px mỗi tile; lặp ngang. Tia báo trước mảnh, tia phát có lõi sáng và viền đỏ cam. |
+
+Ảnh duyệt PNG nguồn: `output/GlimmeringDepths_Trap_Review/Trap_Concept_Review.jpg`.
+
+- `Assets/Prefabs/Hazards/FlipPlatform.prefab`: khi người chơi đứng lên, mặt bệ báo màu và lật sau 0,60 s. Mỗi chiều lật dài 0,20 s, giữ mặt gai 1,50 s. Mặt gai dùng `HazardZone` nên có thể chém xuống để nảy nếu đã mở Spike Bounce. Rigidbody kinematic loại bệ khỏi các điểm hồi an toàn.
+- `Assets/Prefabs/Hazards/CrystalLaser.prefab`: nghỉ 1,20 s, vạch báo 0,55 s, phát tia 0,45 s. Hai tia cùng phòng lệch 1,10 s. Collider chỉ bật khi phát tia, mất 1 máu và đưa về chỗ đứng an toàn. Gốc prefab là đầu phát, trục X cục bộ là hướng bắn, `Beam` là dải tia.
+
+### Level4 – năm phòng đầu
+
+`Assets/Scenes/Level/Level4.unity` dùng `LevelEssentials`, `Player` và `RT_Crystal` trên `Terrain Grid/Tilemap_Ground`. Camera đọc bounds trong `Rooms`, còn bẫy, bệ, vật phẩm và đạo cụ nằm trong `Room Content`. Tuyến chính đi ngang từ R01 đến R03, xuống giếng R04 rồi sang trái tới R05. Vật phẩm Spike Bounce ở R02, Double Jump ở R04, ghế ở R01 và R05. `LevelList` và Build Profiles đăng ký Level4 ngay sau Level3, cổng sau Rootwraith dùng luồng sẵn có.
+
+### Level4 – R06–R10 và hai nhánh bí mật
+
+Từ vách trái R05, sang R06 Rail Crossing qua bệ lật và tia dọc, rơi từ R07 Counterweight Drop xuống R08 Shear Tunnel, rồi đi phải qua ghế R09 Winch Gallery tới R10 Prism Lock. `Next Room Connection` ở biên phải R10 đánh dấu điểm nối phòng sau. R06, R10 và S01 dùng nền hang rộng; R07, R08, R09 và S02 dùng bộ giếng mỏ. Hai nhánh dùng bounds và điểm chuyển camera cùng hệ thống với tuyến chính.
+
+- **S01 Sealed Cache.** Vách ở rìa trái R07 dùng collider đất và một trigger nhận đòn riêng. Đòn đầu làm lộ thêm vết nứt, đòn thứ hai phá tường. Kho thưởng 20 Shards một lần. `SecretPassageWall` và `SecretShardCache` lưu trạng thái theo ID trong `SaveGame`, gồm cả trường hợp tải bản lưu cũ.
+- **S02 Service Bypass.** Bước vào hốc cạnh ray dưới R09 làm lớp che trang trí mờ dần. Theo lối thấp tới thang bảo trì rồi chém công tắc cabin để lên đoạn đầu R10. Thang và công tắc dùng prefab hiện có.
+
+### Level4 – R11–R15 và đường tắt Return Lock
+
+Tuyến nối từ cửa phải R10 tại (67, −39). Các cặp cửa dùng chung mặt sàn tại R11/R12 (113, −39), R12/R13 (145, −25), R13/R14 (177, −25) và R14/R15 (177, −48).
+
+| Phòng | Bounds (x, y) | Bố trí |
+|---|---|---|
+| R11 Pulley Span | 67…113, −53…−32 | Hai hố với hai bệ lật và hai dải Pogo. Rail Crawler tuần tra trên gờ giữa. Tia dọc canh lối ra. |
+| R12 Counterweight Rise | 113…145, −52…−18 | Giếng có trụ chờ, hai bệ một chiều và hai tia ngang lệch pha 1,10 s. Một Shardwing tuần tra gần bệ trên. Bậc chân giếng dẫn tới cửa bảo trì. |
+| R13 Cold Lamproom | 145…177, −38…−18 | Ghế checkpoint ở (160,7; −27), giữa hai cụm đèn lạnh. |
+| R14 Shear Gallery | 177…225, −54…−18 | Hai bệ lật và hai tia trên tuyến sang phải. Hai gờ cắt độ rơi ở góc phải. Tầng dưới quay về trái qua Riftbell và một dải Pogo. |
+| R15 Return Lock | 145…177, −64…−38 | Prism Guard nhìn về cửa vào bên phải. Cần gạt ở bên này của cửa song nối chân R12, cùng cao độ y = −48. Hốc xuống có hai gờ và đáy tạm tại y = −63. Đầu nối R16 nằm ngay bên dưới. |
+
+Nền hang rộng dùng ở R11 và R13. R12, R14 và R15 dùng nền giếng mỏ. Đất dùng `RT_Crystal` và collider gộp của Level4. Bệ nổi dùng instance prefab. Cần gạt Return Lock dùng `ShortcutLever.saveId = level4_r15_return_lock`. Khi chém cần bằng J, cửa mở và lưu vào `SaveData.openedShortcuts`. Tùy chọn `requireClearStrikePath` chặn đòn chém xuyên song cửa từ phía R12. Các cần gạt có `saveId` trống dùng hành vi cũ.
+
+Ảnh camera gameplay của năm phòng ở `output/GlimmeringDepths_R11_R15/Preview.jpg`.
+
+### Rail Crawler
+
+`Assets/Prefabs/Enemies/Man3/RailCrawler.prefab` có một bản ở gờ sau hố gai R01, gờ cuối R03, bờ trái R05 và gờ sau ghế R09. Gốc prefab đặt ở chân. Thông số chung nằm trong `Assets/Settings/Enemies/RailCrawler.asset`. Bán kính tuần tra và tầm húc nằm trên `RailCrawlerController`.
+
+Hai PNG gốc nằm trong `Assets/Art/Environment/CrystalDepths/Enemies/RailCrawler/`. Mỗi sheet gồm sáu khung 512×512, PPU 128, lọc Bilinear. Pivot dọc theo chân từng khung giữ các tư thế bò và húc ở cùng cao độ. `Assets/Character/Enemies/RailCrawler/` chứa Animator Controller và các clip. Prefab dùng đèn trắng lạnh `SelfLight` và viền đỏ tối theo mục 9d.
+
+Quái bò qua lại, quay đầu ở tường hoặc mép hụt. Khi nhân vật đến gần cùng cao độ, nó hướng về nhân vật, ghìm thân rồi húc. `TouchHitbox` gây sát thương khi chạm thân trong lúc bò. `RamHitbox` gây một điểm sát thương trong tư thế húc, với cửa sổ thiết kế 0,490–0,595 giây tính từ lúc bắt đầu động tác. AI lấy mẫu clip `attack` và bật hitbox theo cùng đồng hồ vật lý. Tường và mép vực chặn cú lao. Khi bị ngắt đòn hoặc reset, AI đóng hitbox húc. Hai trigger gây sát thương nằm trên layer `Default`; collider thân nhận chém nằm trên layer `Enemy`.
+
+### Shardwing
+
+`Assets/Prefabs/Enemies/Man3/Shardwing.prefab` có một bản trong `Room Content/R07 Counterweight Drop`, trên hành lang trước giếng tia. Gốc prefab ở khớp cánh. Hai sheet 6 khung PPU 128 nằm trong `Assets/Art/Environment/CrystalDepths/Enemies/Shardwing/`. Animator Controller và clip nằm trong `Assets/Character/Enemies/Shardwing/`.
+
+Quái bay qua lại quanh vị trí đặt. Khi thấy người chơi gần và ở phía dưới, nó chốt hướng, thu cánh rồi bổ chéo. `DiveHitbox` trên layer `Default` gây một điểm sát thương ở tư thế bổ. `ShardwingController` lấy pose và cửa sổ sát thương 0,490–0,605 giây từ cùng đồng hồ vật lý. Quái dừng khi chạm đường chắn, hãm cánh rồi trở lại cao độ tuần tra. Collider thân trên layer `Enemy` nhận sát thương và cho phép Pogo theo hệ thống chung.
+
+### Prism Guard
+
+`Assets/Prefabs/Enemies/Man3/PrismGuard.prefab` có một bản ở nửa phải gờ cuối `Room Content/R10 Prism Lock`, nhìn về hướng người chơi tới. Quái đứng tại chỗ, chừa mép đáp đầu gờ. `PrismGuardController` yêu cầu người chơi đã đứng trên mặt đất trong tầm 2 ô và có đường nhìn trước khi bắt đầu quét. Animator Controller nằm trong `Assets/Character/Enemies/PrismGuard/`. Sheet Shield Sweep sáu khung nhập ở PPU 128, pivot theo chân trụ và đèn riêng trắng lạnh.
+
+Khi dựng khiên, đòn ngang từ trước bị chắn. Đòn ngang từ lưng và đòn thẳng đứng nhận sát thương như quái thường. `ShieldCollider` trên layer `Enemy` chỉ bật lúc dựng khiên, nên đòn chém có thể chạm đúng phần khiên. Quái khóa hướng khi bắt đầu báo đòn, rồi bật `SweepHitbox` trên layer `Default` từ mốc thiết kế 0,50 đến 0,62 giây để gây một điểm sát thương. Hai tư thế hạ khiên mở cơ hội chém trả trong 0,60 giây sau cú quét.
+
+### Riftbell
+
+`Assets/Prefabs/Enemies/Man3/Riftbell.prefab` có gốc ở móc bám vách. Hai sheet PPU 128 gồm sáu tư thế thân và sáu khung hiệu ứng `Fault Pulse`. `RiftbellController` chỉ đặt dấu nứt khi có bề mặt sàn đủ rộng dưới chân người chơi ở cao độ gờ đã cấu hình. Điểm đánh dấu được khóa khi dấu nứt xuất hiện. Sau 0,50 giây, tinh thể trồi và gây một điểm sát thương trong 0,22 giây. Đánh trúng Riftbell khi báo đòn có thể hủy dấu nứt. Khi quái ngừng hoạt động hoặc reset, hiệu ứng và collider được tắt.
+
+Level4 có một Riftbell ở vách bậc cuối `Room Content/R09 Winch Gallery`, gốc world (19,96; −39,10), quay trái về gờ x16–20 ở y−41. Gờ thấp hơn và bệ giữa phòng là chỗ lấy đà trước khi vào tầm. Khi người chơi đáp xuống gờ trên, quái chỉ đánh dấu khi hai phía của vết nứt còn nằm trên mặt đất cùng cao độ. Cách bố trí lấy tham chiếu từ các đoạn quái bám địa hình xen giữa bệ ở Crystal Peak.
+
 ## 10. Lỗi hay gặp và cách xử lý
 
 | Triệu chứng | Nguyên nhân | Cách xử lý |
@@ -3355,3 +3441,21 @@ Tile: đã duyệt 32×32, PPU 32; xuất 16 PNG kích thước thật 32×32 tr
 243. Chữ hướng dẫn Shadow → Focus: Level1 `Level1_Tutorial/ControlsPrompts/09_Shadow` — Label_Shadow "Focus", Label_Sub "spend soul to heal 1 mask" (giữ "Hold" + phím Y). Prefab `Objects/ShadowShard` (lời hướng dẫn trên màn hình, showScreenPrompt đang tắt): title "FOCUS", hint "Hold [ Y ] to heal 1 mask", detail "Strike enemies to gather soul. / Focus and [ K ] both spend soul." Vật phẩm ở Level2 vẫn nạp đầy bình khi nhặt để thử Focus ngay.
 244. Quay về Level1→2→3 (bỏ thế giới mỗi phòng 1 scene, revert d99209f8). Khu 3 "Glimmering Depths" (hang tinh thể, sau boss Rootwraith): code Nhảy đôi (`DoubleJumpState`, `PlayerContext.AirJumpsLeft/CanAirJump/ExecuteAirJump`, chuyển trạng thái trong `PlayerController`) và Spike Bounce (Pogo trên gai khi có `Skill.Pogo`; Pogo lên quái không khóa) + 2 prefab vật phẩm (mục 9e). Prompt art khu 3: `PROMPT_VE_ART_KHU3.md`. Đã biên dịch trong Unity không lỗi; chưa chạy thử trong Play, chưa dựng phòng.
 245. Thêm `NGUYEN_TAC_XAY_MAP.md`: nguyên tắc thiết kế màn cho AI dựng (một scene nhiều phòng, mọi bệ/bẫy có vai trò, không hộp rỗng, dạy kỹ năng rồi thử ngay, cần gạt cùng màn hình với cửa, lối ra nhìn thấy được, độ sáng kiểu Hollow Knight, không tiền cảnh / tường nền / đèn cam, checklist). HUONG_DAN mục 6 trỏ tới file này.
+246. Xuất 6 PNG nền nét tay Glimmering Depths (mục 9g): hang rộng và giếng mỏ, mỗi bộ Far/Mid/Near. Đã đối chiếu kích thước và alpha, xem bảng ghép ảnh. Chưa cấu hình hoặc kiểm tra trong Unity.
+247. Chép 36 PNG nét tay Glimmering Depths từ bản duyệt vào Assets: 17 PNG địa hình, 5 bệ, 3 gai, 9 đồ trang trí và 2 sheet vật phẩm. Chủ project chốt 128 px/ô và PPU 128. Đã đối chiếu kích thước và file đã chép; chưa chỉnh import, prefab hoặc scene.
+248. Đưa 4 PNG bệ lật và tia tinh thể đã duyệt vào CrystalDepths/Hazards (mục 9g). Đã đối chiếu kích thước, số frame, alpha và mép lặp ngang của hai dải tia. PPU 128 là mục tiêu import; chưa chỉnh import, prefab hoặc scene.
+249. Dựng R01–R05 trong Level4 Glimmering Depths, đăng ký sau Level3. Import art PPU 128, tạo RT_Crystal và tilemap có CompositeCollider2D; đặt 6 bệ lật, 7 tia tinh thể, 2 ghế và hai vật phẩm theo thứ tự Spike Bounce rồi Nhảy đôi. Để trống quái theo yêu cầu chủ project. Unity đã kiểm tra các lối nối, raycast tại sàn, và trong Play kiểm tra tia báo, mất một máu, hồi về chỗ an toàn, bệ lật và trở lại trạng thái đứng. Ảnh render của năm phòng: `output/GlimmeringDepths_Map/Preview.jpg`.
+250. Chạy toàn tuyến Level4 trong Unity Play Mode bằng phím mô phỏng và hồ sơ lưu riêng. Nhân vật đi từ cửa R01 đến cuối R05, nhặt Spike Bounce ở R02 rồi Double Jump ở R04, sử dụng cả hai và kết thúc với 5/5 máu. Nhịp qua tia ngang R03 dùng nhảy thấp rồi dash. Cú Pogo đầu R05 nối với dash chéo lên để đáp bệ. Log lượt đạt: `Logs/CrystalRoute_Trace.txt`.
+251. Chỉnh riêng lực Spike Bounce trên `HazardZone` trong `PlayerAttackConfig.asset` lên 25,2 ô/s. Ba lần đo Play Mode đều tăng 2,574 ô trong 0,22 giây mô phỏng tính từ va chạm đến đỉnh, bằng khoảng 1,46 chiều cao sprite người chơi. Mẫu hai cú Pogo trên gai của Hollow Knight vào khoảng 1,4–1,6 chiều cao Knight. Chạy lại từ R01 qua R05 bằng input mô phỏng, kết thúc với 5/5 máu. Log: `Logs/Level4_Pogo25_Trace.txt`.
+252. Mở tuyến trái R05, dựng R06–R10 và hai nhánh S01–S02 trong Level4 (mục 9g). S01 cần hai đòn và thưởng 20 Shards một lần. S02 lộ khi vào hốc cạnh ray và nối lên đầu R10 bằng thang bảo trì. Play Mode bằng input mô phỏng qua R05–R10 và từng nhánh với 5/5 máu. Kiểm tra S01 mở khi chém sát vách, lưu trạng thái sau tải lại, cùng điểm hồi an toàn sau một lần hụt Pogo ở R06. Ảnh: `output/GlimmeringDepths_Extension/Preview.jpg`. Log: `Logs/Level4_Extension_PassedRoutes.txt` và `Logs/Level4_Extension_PlayTrace.txt`.
+
+253. Thêm Rail Crawler vào R01, R03, R05 và R09 của Level4 (mục 9g). Unity Play Mode xác nhận cả bốn con đứng trên `Tilemap_Ground`, vòng bò chạy đủ sáu khung và quay cả hai hướng. Low Ram chạy đủ sáu khung đúng thứ tự. Với bước vật lý 0,020 s, hitbox bật trong tư thế húc ở 0,500–0,600 s và cú húc đi 1,33 ô khi đường trống. Đã kiểm tra tường, mép vực, ngắt đòn, reset và nhân vật mất đúng một máu khi trúng. Ảnh và log trong `output/GlimmeringDepths_Enemy_Review/RailCrawler/Unity/`.
+
+254. Thêm một Shardwing ở hành lang trước giếng tia R07 của Level4 (mục 9g). Unity Play Mode xác nhận vòng bay và cú bổ đều chạy đủ sáu khung. Quái giữ hướng khi người chơi đổi phía sau dấu báo, dừng trước vật chắn và tắt hitbox khi bị ngắt đòn hoặc reset. Với bước vật lý 0,020 s, hitbox Dive Cut bật ở 0,500–0,620 s trên đoạn đường trống. Thử chạm Player thật trong Play Mode mất đúng một máu ở khung bổ. Ảnh và log trong `output/GlimmeringDepths_Enemy_Review/Shardwing/Unity/`.
+
+255. Thêm một Prism Guard trên gờ cuối R10 của Level4 (mục 9g). Unity Play Mode xác nhận đòn ngang từ trước bị chắn, đòn từ lưng và chém xuống gây sát thương, quái chờ người chơi đáp trước khi báo quét, và giữ nguyên hướng khi vung khiên. Đã sửa lệch một bước giữa khung hạ khiên và collider bằng cách lấy mẫu theo độ dài thực của clip. Bài test sau sửa chạy đủ sáu khung, đo hitbox quét bật ở 0,500–0,620 s, đánh trúng Player một lần mất một máu và nhận đòn từ trước ở nhịp hồi. Ảnh và log trong `output/GlimmeringDepths_Enemy_Review/PrismGuard/Unity/`.
+
+256. Tạo prefab và AI Riftbell (mục 9g). Unity Play Mode thử một instance tạm trên vách bậc cuối R09 trước khi chốt vị trí, ghi đủ sáu khung của thân và hiệu ứng, điểm nứt giữ nguyên khi người chơi đổi chỗ, hitbox bật 0,22 giây sau 0,50 giây báo trước, và người chơi mất đúng một máu khi trúng. Kiểm tra cả nép sát mép gờ, đứng trên không, bị ngắt đòn và reset.
+
+257. Lưu một Riftbell trên vách bậc cuối R09, sau bệ giữa phòng và trước lối sang R10. Tham khảo cách bố trí Crystal Crawler trong Crystal Peak để tách chỗ lấy đà và vùng cần đọc dấu báo. Kiểm tra scene đã lưu trong Unity Play Mode. Khi đặt collider người chơi ở hai điểm trên cùng gờ, đứng trong vùng trồi mất một máu, đứng lệch 1,10 ô giữ nguyên máu. Scene chỉ thêm instance Riftbell và liên kết của nó vào R09. Ảnh và log trong `output/GlimmeringDepths_Enemy_Review/Riftbell/Unity/`.
+258. Nối năm phòng R11–R15 vào Level4 theo sơ đồ đã duyệt (mục 9g). Dùng bốn bệ lật, năm tia, ghế R13 và bốn quái sẵn có. Return Lock mở bằng J từ R15 rồi dẫn về chân R12, có lưu riêng theo ID. Hốc cuối R15 chờ R16. Unity Editor đã kiểm tra collider sàn và cửa nối. Play Mode với hồ sơ riêng đã đi qua từng cửa, Pogo trên gai R11 bằng S+J, ngồi ghế R13 bằng E và mở đường tắt bằng J sau khi xác nhận cú chém từ R12 bị song cửa chặn. Tải lại Level4 đưa người chơi về ghế R13, cửa tắt vẫn mở. Log ở `Logs/Level4_R11_R15_Play4.log`.

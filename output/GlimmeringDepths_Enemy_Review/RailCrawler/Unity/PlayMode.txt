@@ -1,0 +1,13 @@
+Unity 6000.5.0f1; profile C:/Users/DANG QUANG/AppData/LocalLow/DefaultCompany/DoAn1_RailCrawler_Check; fixedDeltaTime=0.020s
+R01 spawn (30.60, 7.04), floor=7.00, foot gap=0.005
+R03 spawn (102.00, 7.04), floor=7.00, foot gap=0.005
+R05 spawn (28.70, -10.96), floor=-11.00, foot gap=0.005
+R09 spawn (4.10, -38.96), floor=-39.00, foot gap=0.005
+Crawl six poses, turned both ways, x=28.84..32.36, no fall
+Low Ram left: poses 1,2,3,4,5,6; active 0.500..0.600s; move 1.330
+Low Ram right: poses 1,2,3,4,5,6; active 0.500..0.600s; move 1.330
+Low Ram wall: poses 1,2,3,4,5,6; active -1.000..-1.000s; move 0.000
+Low Ram ledge: poses 1,2,3,4,5,6; active -1.000..-1.000s; move 0.000
+Active hit interrupted by damage; disabling clears both hits; reset restores health, patrol sprite and body contact
+PlayerHealth 5 to 4, exactly one mask in pose 4
+PASS

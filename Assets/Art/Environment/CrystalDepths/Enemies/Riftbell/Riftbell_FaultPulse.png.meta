@@ -1,0 +1,440 @@
+fileFormatVersion: 2
+guid: 907973e9a9e77e341bbd7f7a34f1335b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5209230526461262235
+    second: Riftbell_FaultPulse_0
+  - first:
+      213: -8202035557544846160
+    second: Riftbell_FaultPulse_1
+  - first:
+      213: -2711247097131130423
+    second: Riftbell_FaultPulse_2
+  - first:
+      213: 4325087671419140066
+    second: Riftbell_FaultPulse_3
+  - first:
+      213: 6006761522160837700
+    second: Riftbell_FaultPulse_4
+  - first:
+      213: -3447681821577639784
+    second: Riftbell_FaultPulse_5
+  - first:
+      213: -4901718582371862152
+    second: Riftbell_FaultPulse_6
+  - first:
+      213: -7971447278254873653
+    second: Riftbell_FaultPulse_7
+  - first:
+      213: -8161947592951059681
+    second: Riftbell_FaultPulse_8
+  - first:
+      213: -1423635514002447539
+    second: Riftbell_FaultPulse_9
+  - first:
+      213: -3951400004284685652
+    second: Riftbell_FaultPulse_10
+  - first:
+      213: 3792639916759847543
+    second: Riftbell_FaultPulse_11
+  - first:
+      213: 2947396076681796569
+    second: Riftbell_FaultPulse_12
+  - first:
+      213: -3286601582651733844
+    second: Riftbell_FaultPulse_13
+  - first:
+      213: 2248380506778902885
+    second: Riftbell_FaultPulse_14
+  - first:
+      213: -1707784004887501820
+    second: Riftbell_FaultPulse_15
+  - first:
+      213: -597742476117213213
+    second: Riftbell_FaultPulse_16
+  - first:
+      213: -2617882821616694000
+    second: Riftbell_FaultPulse_17
+  - first:
+      213: 3838463478072317554
+    second: Riftbell_FaultPulse_18
+  - first:
+      213: -2560260939829686032
+    second: Riftbell_FaultPulse_19
+  - first:
+      213: 2586132978913599258
+    second: Riftbell_FaultPulse_20
+  - first:
+      213: -8294966471462385251
+    second: Riftbell_FaultPulse_21
+  - first:
+      213: -9232634146392118
+    second: Riftbell_FaultPulse_22
+  - first:
+      213: 640942397510719822
+    second: Riftbell_FaultPulse_23
+  - first:
+      213: 5228411714502208860
+    second: Riftbell_FaultPulse_24
+  - first:
+      213: 610435526144293690
+    second: Riftbell_FaultPulse_25
+  - first:
+      213: -5477777600559240608
+    second: Riftbell_FaultPulse_26
+  - first:
+      213: -69687610991254826
+    second: Riftbell_FaultPulse_27
+  - first:
+      213: 7820529227608913290
+    second: Riftbell_FaultPulse_28
+  - first:
+      213: 312850009085290034
+    second: Riftbell_FaultPulse_29
+  - first:
+      213: -8512139832356577205
+    second: Riftbell_FaultPulse_30
+  - first:
+      213: 2957722607411918674
+    second: Riftbell_FaultPulse_31
+  - first:
+      213: -6921786483177710764
+    second: Riftbell_FaultPulse_32
+  - first:
+      213: 7536339008570720267
+    second: Riftbell_FaultPulse_33
+  - first:
+      213: 3829287371734586453
+    second: Riftbell_FaultPulse_34
+  - first:
+      213: 8501517819290703000
+    second: Riftbell_FaultPulse_35
+  - first:
+      213: -6927565723985260804
+    second: Riftbell_FaultPulse_36
+  - first:
+      213: 3048893018083841231
+    second: Riftbell_FaultPulse_37
+  - first:
+      213: -527681914301604190
+    second: Riftbell_FaultPulse_38
+  - first:
+      213: -2543685690596304771
+    second: Riftbell_FaultPulse_39
+  - first:
+      213: 5341506776418787446
+    second: Riftbell_FaultPulse_40
+  - first:
+      213: 2715772471263683110
+    second: Riftbell_FaultPulse_41
+  - first:
+      213: 6898335565018503004
+    second: Riftbell_FaultPulse_42
+  - first:
+      213: 3080488379556750867
+    second: Riftbell_FaultPulse_43
+  - first:
+      213: -3383853787561757725
+    second: Riftbell_FaultPulse_44
+  - first:
+      213: -229226563274049968
+    second: Riftbell_FaultPulse_45
+  - first:
+      213: -1378947568245739326
+    second: Riftbell_FaultPulse_46
+  - first:
+      213: -2719125466863437662
+    second: Riftbell_FaultPulse_47
+  - first:
+      213: 5430766826688836393
+    second: Riftbell_FaultPulse_48
+  - first:
+      213: 3742677067592191084
+    second: Riftbell_FaultPulse_49
+  - first:
+      213: -6349390665284416975
+    second: Riftbell_FaultPulse_50
+  - first:
+      213: -949616994343388862
+    second: Riftbell_FaultPulse_51
+  - first:
+      213: 4044666382100708074
+    second: Riftbell_FaultPulse_52
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Riftbell_FaultPulse_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5078125, y: 0.20703125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c97340afcec24914d8b3e168ea400037
+      internalID: 1810713863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_FaultPulse_02
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.49804688, y: 0.20507812}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3f50b0035d19df459ca852ee4b19c71
+      internalID: 880146496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_FaultPulse_03
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.49414062, y: 0.20507812}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d804d650a36af87428fa26dd88a4f8aa
+      internalID: -763805703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_FaultPulse_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5136719, y: 0.265625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b74a7f32d8c9fe4a8e44d2eddc83b91
+      internalID: -1331729479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_FaultPulse_05
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.4921875, y: 0.2734375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a377b12ae3c27ff4fb02fb606ae4e41b
+      internalID: 1522309793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Riftbell_FaultPulse_06
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.48632812, y: 0.27539062}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea5c6d6ec75aa134ab5c0ab633c2b0e3
+      internalID: 123228171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e523fa1cedee4d24285ad1d42fce6dde
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Riftbell_FaultPulse_01: 1810713863
+      Riftbell_FaultPulse_02: 880146496
+      Riftbell_FaultPulse_03: -763805703
+      Riftbell_FaultPulse_04: -1331729479
+      Riftbell_FaultPulse_05: 1522309793
+      Riftbell_FaultPulse_06: 123228171
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

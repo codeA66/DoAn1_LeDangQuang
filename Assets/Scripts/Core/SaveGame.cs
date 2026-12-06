@@ -37,6 +37,10 @@ namespace LuHanh.Core
         public Vector2 lostPosition;
         [Tooltip("Quai da roi Shards (scene/ten/vi tri dat): hoi sinh roi giet lai khong roi nua, chong cay tien.")]
         public System.Collections.Generic.List<string> lootedEnemies = new();
+
+        public System.Collections.Generic.List<string> openedSecretPassages = new();
+        public System.Collections.Generic.List<string> claimedShardCaches = new();
+        public System.Collections.Generic.List<string> openedShortcuts = new();
     }
 
     /// <summary>

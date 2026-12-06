@@ -46,6 +46,8 @@ namespace LuHanh.Player
         [Header("Phan luc len nguoi choi")]
         [Tooltip("Chem xuong trung thi bat len voi van toc nay (pogo). 0 = dung jumpSpeed trong PlayerMovementConfig.")]
         public float pogoSpeed = 0f;
+        [Tooltip("Van toc bat len khi chem trung HazardZone. 0 = dung pogoSpeed thong thuong.")]
+        [Min(0f)] public float hazardPogoSpeed = 0f;
         [Tooltip("Pogo tren gai: vung do gai keo dai them bao nhieu unit xuong duoi vung chem (chem xuong + roi nhanh thi than " +
                  "cham gai gan nhu cung luc vet chem cham gai).")]
         public float pogoHazardReach = 0.75f;

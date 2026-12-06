@@ -320,7 +320,7 @@ namespace LuHanh.Player
                 if (hitEffect) hitEffect.Play(hazardHits[i].ClosestPoint(centre), Vector2.down);
                 LuHanh.Core.Sfx.Play(LuHanh.Core.SfxId.HitEnemy);
                 if (playerHealth) playerHealth.IgnoreHazardsFor(config.pogoHazardGrace);
-                ReactToHit();
+                ReactToHit(config.hazardPogoSpeed);
                 return;
             }
         }
@@ -356,7 +356,7 @@ namespace LuHanh.Player
         }
 
         /// <summary>Phan luc len nguoi choi - chi mot lan moi nhat du trung nhieu muc tieu.</summary>
-        void ReactToHit()
+        void ReactToHit(float pogoSpeedOverride = 0f)
         {
             if (reactedThisSwing) return;
             reactedThisSwing = true;
@@ -368,7 +368,8 @@ namespace LuHanh.Player
             var v = body.linearVelocity;
             if (currentDirection == Direction.Down)
             {
-                v.y = config.pogoSpeed > 0f ? config.pogoSpeed : controller.Config.jumpSpeed;
+                float pogoSpeed = pogoSpeedOverride > 0f ? pogoSpeedOverride : config.pogoSpeed;
+                v.y = pogoSpeed > 0f ? pogoSpeed : controller.Config.jumpSpeed;
             }
             else if (currentDirection == Direction.Side)
             {

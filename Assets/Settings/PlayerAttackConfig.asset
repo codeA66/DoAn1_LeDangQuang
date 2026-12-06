@@ -28,6 +28,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   pogoSpeed: 0
+  hazardPogoSpeed: 25.2
   recoilSpeed: 4
   hitStopTime: 0.05
   slashVisualTime: 0.18

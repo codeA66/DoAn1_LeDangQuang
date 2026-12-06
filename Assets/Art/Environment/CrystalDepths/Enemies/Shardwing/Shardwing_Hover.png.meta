@@ -1,0 +1,479 @@
+fileFormatVersion: 2
+guid: e1fe76a8ceb61474599a839eae7da6a3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5295688640528213136
+    second: Shardwing_Hover_0
+  - first:
+      213: -3866479864900433835
+    second: Shardwing_Hover_1
+  - first:
+      213: -5749142099802947628
+    second: Shardwing_Hover_2
+  - first:
+      213: -7331317992006621262
+    second: Shardwing_Hover_3
+  - first:
+      213: 8962507792484282458
+    second: Shardwing_Hover_4
+  - first:
+      213: 3612712679659103789
+    second: Shardwing_Hover_5
+  - first:
+      213: 3612184963908814894
+    second: Shardwing_Hover_6
+  - first:
+      213: 2562395601676416314
+    second: Shardwing_Hover_7
+  - first:
+      213: 7702464095371921961
+    second: Shardwing_Hover_8
+  - first:
+      213: -7596574324754186101
+    second: Shardwing_Hover_9
+  - first:
+      213: -5910224547782263048
+    second: Shardwing_Hover_10
+  - first:
+      213: -7715266007989890354
+    second: Shardwing_Hover_11
+  - first:
+      213: 574470781869501036
+    second: Shardwing_Hover_12
+  - first:
+      213: 2553409094042705582
+    second: Shardwing_Hover_13
+  - first:
+      213: 4686486643580854467
+    second: Shardwing_Hover_14
+  - first:
+      213: 3906542423258133370
+    second: Shardwing_Hover_15
+  - first:
+      213: -4459001588612166605
+    second: Shardwing_Hover_16
+  - first:
+      213: -4044073811912343109
+    second: Shardwing_Hover_17
+  - first:
+      213: 5312690026300431822
+    second: Shardwing_Hover_18
+  - first:
+      213: 6292585708263720619
+    second: Shardwing_Hover_19
+  - first:
+      213: 7639060782679061894
+    second: Shardwing_Hover_20
+  - first:
+      213: -4727819395467221081
+    second: Shardwing_Hover_21
+  - first:
+      213: 222542814096856360
+    second: Shardwing_Hover_22
+  - first:
+      213: -8633457455099371581
+    second: Shardwing_Hover_23
+  - first:
+      213: 7178655267491245252
+    second: Shardwing_Hover_24
+  - first:
+      213: 1169405795065484132
+    second: Shardwing_Hover_25
+  - first:
+      213: 1236972471963071932
+    second: Shardwing_Hover_26
+  - first:
+      213: 9172287844880967177
+    second: Shardwing_Hover_27
+  - first:
+      213: -6266603377802964978
+    second: Shardwing_Hover_28
+  - first:
+      213: 412816888221978515
+    second: Shardwing_Hover_29
+  - first:
+      213: -3416921751806481274
+    second: Shardwing_Hover_30
+  - first:
+      213: -732345881851063373
+    second: Shardwing_Hover_31
+  - first:
+      213: -9061198209464856586
+    second: Shardwing_Hover_32
+  - first:
+      213: -4700478029833871431
+    second: Shardwing_Hover_33
+  - first:
+      213: -461801799115140700
+    second: Shardwing_Hover_34
+  - first:
+      213: -1496625594021062644
+    second: Shardwing_Hover_35
+  - first:
+      213: -628478416301410809
+    second: Shardwing_Hover_36
+  - first:
+      213: 5143720904791446523
+    second: Shardwing_Hover_37
+  - first:
+      213: -2721895596811904124
+    second: Shardwing_Hover_38
+  - first:
+      213: -2985511373880771622
+    second: Shardwing_Hover_39
+  - first:
+      213: -6421571121917173491
+    second: Shardwing_Hover_40
+  - first:
+      213: 1262182886065871487
+    second: Shardwing_Hover_41
+  - first:
+      213: -1549378183943326608
+    second: Shardwing_Hover_42
+  - first:
+      213: 3389902247648767958
+    second: Shardwing_Hover_43
+  - first:
+      213: 4097370575503967453
+    second: Shardwing_Hover_44
+  - first:
+      213: 3620587851405802017
+    second: Shardwing_Hover_45
+  - first:
+      213: 2462801819574822755
+    second: Shardwing_Hover_46
+  - first:
+      213: -8224216774531902201
+    second: Shardwing_Hover_47
+  - first:
+      213: 4026523395627601368
+    second: Shardwing_Hover_48
+  - first:
+      213: -8743996175572492267
+    second: Shardwing_Hover_49
+  - first:
+      213: 508023178201965033
+    second: Shardwing_Hover_50
+  - first:
+      213: -3156186831908450335
+    second: Shardwing_Hover_51
+  - first:
+      213: -5283249321031988004
+    second: Shardwing_Hover_52
+  - first:
+      213: 7528529986515915092
+    second: Shardwing_Hover_53
+  - first:
+      213: -6452364039673431727
+    second: Shardwing_Hover_54
+  - first:
+      213: -5666629231281797922
+    second: Shardwing_Hover_55
+  - first:
+      213: -3558759932914976767
+    second: Shardwing_Hover_56
+  - first:
+      213: 2999817554275994350
+    second: Shardwing_Hover_57
+  - first:
+      213: -4160734580007361273
+    second: Shardwing_Hover_58
+  - first:
+      213: -678443342249514771
+    second: Shardwing_Hover_59
+  - first:
+      213: -1719262844607539437
+    second: Shardwing_Hover_60
+  - first:
+      213: 576431679577722543
+    second: Shardwing_Hover_61
+  - first:
+      213: 3363501867096837073
+    second: Shardwing_Hover_62
+  - first:
+      213: 759488117343516868
+    second: Shardwing_Hover_63
+  - first:
+      213: 7780946188315661860
+    second: Shardwing_Hover_64
+  - first:
+      213: -5809420876711064460
+    second: Shardwing_Hover_65
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Shardwing_Hover_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.6894531, y: 0.39648438}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b2159ad1da859841be8f23652874969
+      internalID: -582193307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shardwing_Hover_02
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.69140625, y: 0.3984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13dc4d10f646bb54e97d7b133381f0d5
+      internalID: -115883177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shardwing_Hover_03
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.6796875, y: 0.39648438}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2131dde65c33cb24983c8c8429cccc7e
+      internalID: 478654192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shardwing_Hover_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.69140625, y: 0.42382812}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bea6f3a773d9d74f98015b4ea35b796
+      internalID: 2060691799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shardwing_Hover_05
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.6875, y: 0.41992188}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb54444f9e2699b4794f133ed0105a2d
+      internalID: -896098740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shardwing_Hover_06
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.6816406, y: 0.41992188}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 854e48c4b228381479f4dd097351b144
+      internalID: -1412566121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 774c973717a1f224e9480c0d5dfa3ead
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Shardwing_Hover_01: -582193307
+      Shardwing_Hover_02: -115883177
+      Shardwing_Hover_03: 478654192
+      Shardwing_Hover_04: 2060691799
+      Shardwing_Hover_05: -896098740
+      Shardwing_Hover_06: -1412566121
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

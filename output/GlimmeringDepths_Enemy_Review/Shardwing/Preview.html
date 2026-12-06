@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shardwing | Glimmering Depths</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #100d18; color: #eae4f3; font-family: system-ui, sans-serif; }
+  main { max-width: 45rem; margin: auto; padding: clamp(1rem, 4vw, 2rem); }
+  h1 { margin: 0; font-size: 2rem; }
+  h2 { margin: 0 0 .5rem; font-size: 1rem; }
+  p { margin: .25rem 0; }
+  .level { color: #c0b6d2; }
+  section { margin-top: 1.35rem; }
+  canvas { display: block; width: 100%; background: #201a34; border: 1px solid #514864; border-radius: .4rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-top: .6rem; }
+  button, select { background: #ded5f1; color: #13101d; font: inherit; font-weight: 600; border: 0; border-radius: .35rem; padding: .4rem .65rem; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  :focus-visible { outline: 2px solid #e7aa59; outline-offset: 3px; }
+  #timeline { width: 100%; margin: .85rem 0 0; accent-color: #bcabdc; }
+  #phase[data-strike="true"] { color: #ffb4a5; }
+</style>
+<main>
+  <h1>Shardwing</h1>
+  <p class="level">Glimmering Depths</p>
+  <section aria-labelledby="hover-heading">
+    <h2 id="hover-heading">Vòng bay tại chỗ</h2>
+    <canvas id="hover" width="660" height="180" role="img" aria-label="Shardwing đập cánh qua sáu khung"></canvas>
+    <div class="controls"><button id="pause" type="button" disabled>Tạm dừng</button></div>
+  </section>
+  <section aria-labelledby="dive-heading">
+    <h2 id="dive-heading">Dive Cut</h2>
+    <canvas id="dive" width="660" height="268" role="img" aria-label="Shardwing khép cánh, bổ chéo rồi xòe cánh hãm lại"></canvas>
+    <div class="controls">
+      <button id="replay" type="button" disabled>Phát cú bổ</button>
+      <label>Tốc độ <select id="speed"><option value="1">1×</option><option value="0.5">0,5×</option></select></label>
+      <p id="phase" role="status">Đang tải khung hình</p>
+    </div>
+    <input id="timeline" type="range" min="0" value="0" aria-label="Tua animation Dive Cut" disabled>
+  </section>
+</main>
+<script>
+  const cell = 512;
+  const scale = .32;
+  const hover = document.getElementById('hover');
+  const dive = document.getElementById('dive');
+  const pause = document.getElementById('pause');
+  const replay = document.getElementById('replay');
+  const speed = document.getElementById('speed');
+  const phase = document.getElementById('phase');
+  const timeline = document.getElementById('timeline');
+  const hoverJoints = [[353, 309], [354, 308], [348, 309], [354, 295], [352, 297], [349, 297]];
+  const diveJoints = [[362, 297], [359, 306], [330, 317], [345, 320], [354, 292], [349, 295]];
+  const beats = [
+    { label: 'Bay', duration: 105, x: 0, y: 0 },
+    { label: 'Báo đòn · thu cánh', duration: 145, x: -8, y: -4 },
+    { label: 'Báo đòn · chúc đầu', duration: 240, x: -12, y: -7 },
+    { label: 'Bổ chéo', duration: 115, x: 139, y: 69 },
+    { label: 'Xòe cánh hãm', duration: 170, x: 167, y: 76 },
+    { label: 'Hồi thế', duration: 260, x: 174, y: 54 }
+  ];
+  const total = beats.reduce((sum, beat) => sum + beat.duration, 0);
+  timeline.max = total;
+
+  function load(path) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => {
+        if (image.naturalWidth !== 3 * cell || image.naturalHeight !== 2 * cell) {
+          reject(new Error('Kích thước sheet không khớp'));
+          return;
+        }
+        resolve(image);
+      };
+      image.onerror = reject;
+      image.src = path;
+    });
+  }
+
+  function draw(canvas, sheet, frame, [jointX, jointY], x, y, showFloor = false) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (showFloor) {
+      ctx.fillStyle = '#302745';
+      ctx.fillRect(0, 249, canvas.width, 4);
+      ctx.fillStyle = '#100d18';
+      ctx.fillRect(0, 253, canvas.width, 15);
+    }
+    ctx.drawImage(sheet, frame % 3 * cell, Math.floor(frame / 3) * cell, cell, cell,
+      x - jointX * scale, y - jointY * scale, cell * scale, cell * scale);
+    canvas.dataset.frame = String(frame + 1);
+  }
+
+  Promise.all([load('Shardwing_Hover.png'), load('Shardwing_DiveCut.png')]).then(([hoverSheet, diveSheet]) => {
+    let hovering = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let hoverTime = 0;
+    let diveTime = 0;
+    let diving = false;
+    let lastTime;
+    let lastBeat = -1;
+
+    function showDive(time) {
+      const elapsed = Math.min(total, Math.max(0, time));
+      let start = 0;
+      for (const [i, beat] of beats.entries()) {
+        if (elapsed < start + beat.duration || i === beats.length - 1) {
+          const progress = (elapsed - start) / beat.duration;
+          const from = i === 0 ? beat : beats[i - 1];
+          const x = from.x + (beat.x - from.x) * progress;
+          const y = from.y + (beat.y - from.y) * progress;
+          draw(dive, diveSheet, i, diveJoints[i], 239 + x, 126 + y, true);
+          if (i !== lastBeat) {
+            phase.textContent = beat.label;
+            phase.dataset.strike = String(i === 3);
+            lastBeat = i;
+          }
+          break;
+        }
+        start += beat.duration;
+      }
+      timeline.value = Math.round(elapsed);
+    }
+
+    function drawHover() {
+      const frame = Math.floor(hoverTime / 110) % 6;
+      const bob = Math.sin(hoverTime / 660 * 2 * Math.PI) * 4;
+      draw(hover, hoverSheet, frame, hoverJoints[frame], 355, 111 + bob);
+    }
+
+    function setPauseLabel() { pause.textContent = hovering ? 'Tạm dừng' : 'Phát vòng bay'; }
+
+    pause.disabled = replay.disabled = timeline.disabled = false;
+    setPauseLabel();
+    drawHover();
+    showDive(0);
+    pause.addEventListener('click', () => { hovering = !hovering; setPauseLabel(); });
+    replay.addEventListener('click', () => { diveTime = 0; diving = true; showDive(diveTime); });
+    timeline.addEventListener('input', () => { diving = false; diveTime = Number(timeline.value); showDive(diveTime); });
+
+    function tick(time) {
+      const delta = Math.min(50, time - (lastTime ?? time));
+      lastTime = time;
+      if (hovering) { hoverTime = (hoverTime + delta) % 660; drawHover(); }
+      if (diving) {
+        diveTime += delta * Number(speed.value);
+        showDive(diveTime);
+        if (diveTime >= total) diving = false;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }).catch(() => { phase.textContent = 'Không tải được sheet. Mở Preview.html cùng hai tệp PNG.'; });
+</script>
+</html>

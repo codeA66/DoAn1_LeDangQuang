@@ -1,0 +1,7 @@
+Unity 6000.5.0f1, one Prism Guard in R10 at (63.65, -38.96, 0.00), floor y=-39.00, fixed 0.020s
+Raised shield: FRONT blocked, REAR and DOWN dealt damage
+Player in horizontal range above ledge: no attack until landing
+Shield Sweep: six ordered poses, locked direction, planted feet, active 0.500..0.620s, front vulnerable in recovery
+Slow turn toward the opposite side verified
+Real PlayerHealth 5->4 once in frame 4; Reset restores shield and closes the damage collider
+PASS

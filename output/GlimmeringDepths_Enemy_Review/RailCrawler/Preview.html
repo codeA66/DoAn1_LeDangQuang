@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rail Crawler | Glimmering Depths</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #100d18; color: #eae4f3; font-family: "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 58rem; margin: auto; padding: clamp(1rem, 4vw, 2.75rem); }
+  header { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem 1rem; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.65rem); font-weight: 650; }
+  p { margin: 0; }
+  .level { color: #bcb1cf; }
+  section { margin-top: 1.5rem; }
+  h2 { margin: 0 0 .55rem; font-size: 1rem; font-weight: 600; }
+  .stage { background: #201a34; border: 1px solid #514864; border-radius: .4rem; overflow: hidden; }
+  canvas { width: 100%; display: block; }
+  .controls { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: .65rem; }
+  button { font: inherit; font-weight: 600; color: #13101d; background: #ded5f1; border: 0; border-radius: .35rem; padding: .45rem .85rem; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible { outline: 2px solid #e7aa59; outline-offset: 3px; }
+  #phase { color: #c9bdde; }
+  #phase[data-strike="true"] { color: #ffb4a5; }
+</style>
+<main>
+  <header><h1>Rail Crawler</h1><p class="level">Glimmering Depths</p></header>
+  <section aria-labelledby="crawl-label">
+    <h2 id="crawl-label">Vòng bò tuần tra</h2>
+    <div class="stage"><canvas id="crawl" width="780" height="180" role="img" aria-label="Rail Crawler bò với sáu khung"></canvas></div>
+    <div class="controls"><button type="button" id="toggle">Tạm dừng</button></div>
+  </section>
+  <section aria-labelledby="ram-label">
+    <h2 id="ram-label">Low Ram · Húc thấp</h2>
+    <div class="stage"><canvas id="ram" width="780" height="180" role="img" aria-label="Rail Crawler nén thân, húc tới rồi dừng"></canvas></div>
+    <div class="controls">
+      <button type="button" id="replay" disabled>Phát chiêu</button>
+      <p id="phase" role="status">Đang tải khung hình</p>
+    </div>
+  </section>
+</main>
+<script>
+  const sheetCell = 512;
+  const groundY = 142;
+  const crawlFeet = [377, 377, 377, 373, 373, 372];
+  const ramFeet = [366, 362, 365, 342, 343, 344];
+  const phases = [
+    ['Vào thế', 110, 0],
+    ['Báo đòn · lùi đầu', 145, -7],
+    ['Báo đòn · nén thân', 235, -10],
+    ['Húc tới', 105, 67],
+    ['Hãm · có thể phản công', 165, 98],
+    ['Hồi thế', 275, 98]
+  ];
+  const ramDuration = phases.reduce((sum, [, duration]) => sum + duration, 0);
+  const crawl = document.getElementById('crawl');
+  const ram = document.getElementById('ram');
+  const replay = document.getElementById('replay');
+  const toggle = document.getElementById('toggle');
+  const phase = document.getElementById('phase');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let walking = !reducedMotion;
+  let crawlStart = 0;
+  let crawlFrame = -1;
+  let ramStart = null;
+  let ramFrame = 0;
+
+  function loadSheet(path) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = path;
+    });
+  }
+
+  function draw(canvas, image, frame, feet, x, scale) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#201a34';
+    ctx.fillRect(0, 0, canvas.width, groundY);
+    ctx.fillStyle = '#302745';
+    ctx.fillRect(0, groundY - 9, canvas.width, 9);
+    ctx.fillStyle = '#100d18';
+    ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+    ctx.fillStyle = '#827796';
+    ctx.fillRect(0, groundY, canvas.width, 1.5);
+    ctx.drawImage(image, frame % 3 * sheetCell, Math.floor(frame / 3) * sheetCell,
+      sheetCell, sheetCell, x - sheetCell * scale / 2, groundY - feet[frame] * scale,
+      sheetCell * scale, sheetCell * scale);
+    canvas.dataset.frame = String(frame + 1);
+  }
+
+  Promise.all([loadSheet('RailCrawler_Crawl.png'), loadSheet('RailCrawler_LowRam.png')])
+    .then(([walkSheet, ramSheet]) => {
+      function drawRam(frame, offset) {
+        draw(ram, ramSheet, frame, ramFeet, ram.width * .39 + offset, .43);
+        if (frame !== ramFrame) {
+          phase.textContent = phases[frame][0];
+          phase.dataset.strike = String(frame === 3);
+        }
+        ramFrame = frame;
+      }
+      toggle.textContent = walking ? 'Tạm dừng' : 'Phát vòng bò';
+      toggle.addEventListener('click', () => {
+        walking = !walking;
+        toggle.textContent = walking ? 'Tạm dừng' : 'Phát vòng bò';
+      });
+      replay.disabled = false;
+      drawRam(0, 0);
+      phase.textContent = 'Sẵn sàng';
+      draw(crawl, walkSheet, 0, crawlFeet, crawl.width * .5, .37);
+      replay.addEventListener('click', () => {
+        ramStart = performance.now();
+        ramFrame = -1;
+      });
+
+      function tick(time) {
+        if (walking) {
+          if (crawlStart === 0) crawlStart = time;
+          const index = Math.floor((time - crawlStart) / 105) % 6;
+          if (index !== crawlFrame) {
+            draw(crawl, walkSheet, index, crawlFeet, crawl.width * .5, .37);
+            crawlFrame = index;
+          }
+        } else {
+          crawlStart = 0;
+        }
+        if (ramStart !== null) {
+          const elapsed = time - ramStart;
+          if (elapsed >= ramDuration) {
+            drawRam(phases.length - 1, phases.at(-1)[2]);
+            ramStart = null;
+            phase.textContent = 'Kết thúc · bấm phát chiêu để xem lại';
+            phase.dataset.strike = 'false';
+          } else {
+            let start = 0;
+            let lastX = 0;
+            for (let i = 0; i < phases.length; i++) {
+              const [, duration, endX] = phases[i];
+              if (elapsed < start + duration) {
+                const progress = Math.max(0, (elapsed - start) / duration);
+                drawRam(i, lastX + (endX - lastX) * progress);
+                break;
+              }
+              start += duration;
+              lastX = endX;
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      document.documentElement.dataset.ready = 'true';
+    })
+    .catch(() => { phase.textContent = 'Giữ hai PNG cạnh file xem animation rồi mở lại.'; });
+</script>
+</html>

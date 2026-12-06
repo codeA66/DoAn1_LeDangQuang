@@ -1,0 +1,7 @@
+Unity 6000.5.0f1; one Riftbell under R09, mount (19.96, -39.10), floor y=-41.00, fixed step 0.020s
+No cast while the target is airborne or too close to a shelf edge
+Body and FX six ordered frames each; point fixed at (17.76, -41.00); warning 0.500s, active 0.220s
+Real player collider at the safe point 1.10 units to the left of the marked point took no damage
+Hit during warning cancelled Fault Pulse; disable and reset cleared all effect and touch state
+Real PlayerHealth 5 to 4 exactly once in a rising-spikes pose
+PASS
