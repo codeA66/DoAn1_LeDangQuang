@@ -261,6 +261,7 @@ namespace LuHanh.Player
         /// <summary>Ca hai ben chan (mo rong safeEdgeMargin) deu cham dat dung yen (khong phai thang may, Dripfang...).</summary>
         bool OnSolidGround()
         {
+            if (CrystalCrusher.CoversLanding(transform.position)) return false;
             var col = GetComponent<Collider2D>();
             if (!col) return true;
             var b = col.bounds;

@@ -89,4 +89,4 @@ Theo GMTK / Hollow Knight: **chặn đường → phòng tập an toàn → bài
 |---|---|---|
 | 1-1 / 1-2 Nhà máy | Level1, Level2 | Tím đêm |
 | 2-1 Mossstone Hollows (vùng đất) | Level3 | Kết thúc ở R27 boss Rootwraith, thắng mở cổng |
-| 3-1 Glimmering Depths (hang tinh thể) | Level4 | Tuyến chính R01–R15, kho bí mật S01, lối bảo trì S02 và đường tắt R15 → R12. Mở **Spike Bounce** ở R02 và **Nhảy đôi** ở R04. Có gai, bệ lật, tia tinh thể và bốn loại quái Khu 3. Art ở `PROMPT_VE_ART_KHU3.md`, cấu hình ở `TUTORIAL.md` mục 9g. |
+| 3-1 Glimmering Depths (hang tinh thể) | Level4 | Tuyến chính R01–R20, kho bí mật S01, lối bảo trì S02 và đường tắt R15 → R12. Mở **Spike Bounce** ở R02 và **Nhảy đôi** ở R04. Có gai, bệ lật, tia tinh thể, máy ép và bốn loại quái Khu 3. Art ở `PROMPT_VE_ART_KHU3.md`, cấu hình ở `TUTORIAL.md` mục 9g. |

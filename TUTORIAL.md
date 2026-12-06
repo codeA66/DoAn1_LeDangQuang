@@ -3079,6 +3079,22 @@ Nền hang rộng dùng ở R11 và R13. R12, R14 và R15 dùng nền giếng m�
 
 Ảnh camera gameplay của năm phòng ở `output/GlimmeringDepths_R11_R15/Preview.jpg`.
 
+### Level4 – R16–R20 và máy ép tinh thể
+
+R16 nối xuống từ hốc R15 tại (155,2; −64). Tuyến bẻ trái qua R17 và R18, rơi xuống R19 tại (65,5; −96), rồi quay phải qua R20.
+
+| Phòng | Bounds (x, y) | Bố trí |
+|---|---|---|
+| R16 The Spillway | 138…174, −92…−64 | Gờ đáp đầu ở y = −69, bệ đặc bẻ hướng rơi về trái, một Rail Crawler trên sàn trước cửa R17. |
+| R17 Stamp Hall | 84…138, −95…−72 | Hai cặp máy ép. Khoang chờ giữa mỗi cặp rộng 3,2 và 2,7 ô, có sàn bậc và đèn ngăn hai cụm. |
+| R18 Still Lantern | 50…84, −96…−76 | Ghế tại (73,6; −86). Hai đèn đánh dấu miệng giếng rộng 5 ô xuống R19. |
+| R19 Splinter Sump | 50…84, −127…−96 | Hai dải gai Pogo, một bệ lật và tia dọc trước gờ ra. |
+| R20 Split Gantries | 84…134, −127…−95 | Hai bệ đặc, một bệ lật, Shardwing gần giàn thấp và Prism Guard trên gờ cuối. Đầu nối R21 ở (134; −105), hiện có tường chặn. |
+
+Máy ép dùng `Assets/Prefabs/Hazards/CrystalCrusher.prefab` và `Assets/Scripts/Combat/CrystalCrusher.cs`. Gốc đặt ở mép trần, trục Y cục bộ dẫn đầu ép xuống. Chu kỳ gồm nghỉ 1,10 s, báo trước 0,42 s, hạ 0,24 s, giữ 0,25 s và rút 0,36 s. Bốn instance có độ trễ lần lượt 0 / 0,48 / 0,22 / 1,16 s, đọc theo đường đi phải sang trái. Collider đi cùng đầu ép và chỉ gây sát thương lúc hạ hoặc giữ dưới. `PlayerHealth` bỏ qua vùng sàn dưới hành trình ép khi ghi chỗ hồi an toàn.
+
+Ảnh camera Unity của năm phòng ở `output/GlimmeringDepths_R16_R20/Preview.jpg`.
+
 ### Rail Crawler
 
 `Assets/Prefabs/Enemies/Man3/RailCrawler.prefab` có một bản ở gờ sau hố gai R01, gờ cuối R03, bờ trái R05 và gờ sau ghế R09. Gốc prefab đặt ở chân. Thông số chung nằm trong `Assets/Settings/Enemies/RailCrawler.asset`. Bán kính tuần tra và tầm húc nằm trên `RailCrawlerController`.
@@ -3459,3 +3475,4 @@ Tile: đã duyệt 32×32, PPU 32; xuất 16 PNG kích thước thật 32×32 tr
 
 257. Lưu một Riftbell trên vách bậc cuối R09, sau bệ giữa phòng và trước lối sang R10. Tham khảo cách bố trí Crystal Crawler trong Crystal Peak để tách chỗ lấy đà và vùng cần đọc dấu báo. Kiểm tra scene đã lưu trong Unity Play Mode. Khi đặt collider người chơi ở hai điểm trên cùng gờ, đứng trong vùng trồi mất một máu, đứng lệch 1,10 ô giữ nguyên máu. Scene chỉ thêm instance Riftbell và liên kết của nó vào R09. Ảnh và log trong `output/GlimmeringDepths_Enemy_Review/Riftbell/Unity/`.
 258. Nối năm phòng R11–R15 vào Level4 theo sơ đồ đã duyệt (mục 9g). Dùng bốn bệ lật, năm tia, ghế R13 và bốn quái sẵn có. Return Lock mở bằng J từ R15 rồi dẫn về chân R12, có lưu riêng theo ID. Hốc cuối R15 chờ R16. Unity Editor đã kiểm tra collider sàn và cửa nối. Play Mode với hồ sơ riêng đã đi qua từng cửa, Pogo trên gai R11 bằng S+J, ngồi ghế R13 bằng E và mở đường tắt bằng J sau khi xác nhận cú chém từ R12 bị song cửa chặn. Tải lại Level4 đưa người chơi về ghế R13, cửa tắt vẫn mở. Log ở `Logs/Level4_R11_R15_Play4.log`.
+259. Dựng R16–R20 trong Level4 theo sơ đồ đã duyệt (mục 9g). Mở hốc R15, đặt bốn máy ép R17 và ghế R18, nối hố R19 với giàn R20. Cài điểm nối chờ R21 tại (134; −105). Unity đã mở lại scene đã lưu, kiểm tra năm cửa nối, Dash qua bốn máy ép, mất đúng một máu và trở về khoang an toàn khi trúng ép, ngồi ghế R18, hai cú Pogo ở R19 và cú Nhảy đôi lên bệ lật R20. Lượt thử ở R19 có Dash qua tia dọc, lượt thử cú Nhảy đôi tạm tắt Shardwing để đo riêng tầm nhảy. Log ở `Logs/Level4_R16_R20_Run4.log`.
