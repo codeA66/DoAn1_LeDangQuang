@@ -19,12 +19,13 @@ namespace LuHanh.UI
         [SerializeField] LevelList levels;
         [SerializeField] InputActionAsset playerActions;
 
-        static readonly Color Ink = Hex("#F2EDF6");
-        static readonly Color Muted = Hex("#BDB3CB");
+        // Kieu Hollow Knight (do tu video): don sac trang nga tren den, khong hop sang mau.
+        static readonly Color Ink = Hex("#F2EEE4");
+        static readonly Color Muted = Hex("#BDB8AE");
         static readonly Color Mint = Hex("#91F2DF");
-        static readonly Color Edge = Hex("#544962");
-        static readonly Color Panel = Hex("#1A1428");
-        static readonly Color Selected = Hex("#203A36");
+        static readonly Color Edge = Hex("#5A5650");
+        static readonly Color Panel = Hex("#121116");
+        static readonly Color Selected = Hex("#2A2824");
         static readonly Color Clear = Color.clear;
         static readonly string[] CategoryNames = Enum.GetNames(typeof(GameOptions.Category));
         static readonly string[] WindowModes = { "Fullscreen", "Borderless", "Windowed" };
@@ -77,6 +78,45 @@ namespace LuHanh.UI
             ShowMain();
         }
 
+        readonly System.Collections.Generic.Dictionary<GameObject, Text> navLabels = new();
+        Image pointerLeft, pointerRight;
+
+        // Duong ke manh + hinh thoi giua (tam cho hoa van ve tay).
+        void Ornament(Transform parent, float y, float width)
+        {
+            Block("Rule", parent, (1920f - width) * 0.5f, y, width, 2, new Color(Ink.r, Ink.g, Ink.b, 0.7f));
+            var gem = Block("Gem", parent, 952, y - 7, 16, 16, Ink);
+            gem.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        }
+
+        // Mui hoa van hai ben muc dang chon (cho orn_pointer_left/right trong PROMPT_VE_UI.md).
+        void UpdatePointers()
+        {
+            var selected = eventSystem ? eventSystem.currentSelectedGameObject : null;
+            bool show = selected && navLabels.TryGetValue(selected, out var label) && label;
+            if (!pointerLeft) pointerLeft = MakePointer("Pointer left");
+            if (!pointerRight) pointerRight = MakePointer("Pointer right");
+            pointerLeft.enabled = pointerRight.enabled = show;
+            foreach (var pair in navLabels)
+                if (pair.Value) pair.Value.color = pair.Key == selected ? Ink : Muted;
+            if (!show) return;
+            label = navLabels[selected];
+            float half = label.preferredWidth * 0.5f + 34f;
+            var anchor = (RectTransform)selected.transform;
+            pointerLeft.rectTransform.position = anchor.TransformPoint(anchor.rect.center + new Vector2(-half, 0f));
+            pointerRight.rectTransform.position = anchor.TransformPoint(anchor.rect.center + new Vector2(half, 0f));
+        }
+
+        Image MakePointer(string name)
+        {
+            var img = Block(name, transform, 0, 0, 14, 14, Ink);
+            img.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            img.raycastTarget = false;
+            return img;
+        }
+
+        void LateUpdate() => UpdatePointers();
+
         void Update()
         {
             if (loading) return;
@@ -109,11 +149,15 @@ namespace LuHanh.UI
         void ShowMain(int focus = 0)
         {
             Show("Main", false);
-            Label("Title first line", current, "Shadow", 153, 95, 172, 750, 134, Hex("#CEC2DC"));
-            Label("Title second line", current, "Knight", 153, 95, 299, 750, 134, Ink);
-            var start = Nav(current, "Start Game", 95, 492, 422, 79, 45, ShowProfiles);
-            var settings = Nav(current, "Options", 95, 574, 422, 79, 45, ShowOptions);
-            var quit = Nav(current, "Quit Game", 95, 656, 422, 79, 45, ShowQuit);
+            // Kieu Hollow Knight: logo can giua o phan tren, duong ke + hinh thoi tren/duoi (cho hoa van
+            // menu_logo_frame trong PROMPT_VE_UI.md), cac muc can giua tu ~56% chieu cao, cach nhau ~70 px.
+            var title = Label("Title", current, "Shadow Knight", 128, 260, 205, 1400, 170, Ink);
+            title.alignment = TextAnchor.MiddleCenter;
+            Ornament(current, 185, 760);
+            Ornament(current, 395, 520);
+            var start = Nav(current, "Start Game", 660, 590, 600, 64, 42, ShowProfiles);
+            var settings = Nav(current, "Options", 660, 660, 600, 64, 42, ShowOptions);
+            var quit = Nav(current, "Quit Game", 660, 730, 600, 64, 42, ShowQuit);
             Select(focus == 1 ? settings : focus == 2 ? quit : start);
         }
 
@@ -428,6 +472,7 @@ namespace LuHanh.UI
         {
             CancelCapture();
             dropdowns.Clear();
+            navLabels.Clear();
             Retire(current);
             rows = null;
             current = Rect(name, layout, 0, 0, 1920, 1080);
@@ -439,7 +484,13 @@ namespace LuHanh.UI
         Button Nav(Transform parent, string title, float x, float y, float width, float height, int size, Action click)
         {
             var button = BoxButton(parent, title, x, y, width, height, click, Clear);
-            Label("Label", button.transform, title, size, 20, 0, width - 20, height, Ink);
+            // Muc menu kieu Hollow Knight: khong nen hop, chu can giua; muc dang chon co mui hoa van hai ben.
+            var colors = button.colors;
+            colors.highlightedColor = colors.selectedColor = colors.pressedColor = Clear;
+            button.colors = colors;
+            var label = Label("Label", button.transform, title, size, 0, 0, width, height, Ink);
+            label.alignment = TextAnchor.MiddleCenter;
+            navLabels[button.gameObject] = label;
             return button;
         }
 
@@ -472,10 +523,10 @@ namespace LuHanh.UI
         {
             var colors = button.colors;
             colors.normalColor = color;
-            colors.highlightedColor = Hex("#29403F");
-            colors.selectedColor = Hex("#2E4B46");
-            colors.pressedColor = Hex("#365C53");
-            colors.disabledColor = Hex("#342B3E");
+            colors.highlightedColor = Hex("#24221F");
+            colors.selectedColor = Hex("#2E2B27");
+            colors.pressedColor = Hex("#3A3631");
+            colors.disabledColor = Hex("#1C1B1F");
             button.colors = colors;
         }
 
