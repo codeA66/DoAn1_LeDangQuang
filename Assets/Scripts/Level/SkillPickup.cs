@@ -79,18 +79,51 @@ namespace LuHanh.Level
             prompt = go.GetComponent<CanvasGroup>();
             prompt.alpha = 0f;
             prompt.blocksRaycasts = false;
-            MakeLine(go.transform, title, 54, new Color(0.72f, 1f, 0.94f), -150f);
-            MakeLine(go.transform, hint, 34, new Color(0.9f, 0.88f, 0.97f), -215f);
+            // Kieu Hollow Knight khi nhat ky nang: dai den mo giua man hinh, ten lon trang nga co duong ke,
+            // huong dan nho mau xam ben duoi.
+            var band = new GameObject("Band", typeof(RectTransform), typeof(Image));
+            band.transform.SetParent(go.transform, false);
+            var bandImg = band.GetComponent<Image>();
+            bandImg.color = new Color(0f, 0f, 0f, 0.6f);
+            bandImg.raycastTarget = false;
+            var brt = bandImg.rectTransform;
+            brt.anchorMin = new Vector2(0f, 0.5f); brt.anchorMax = new Vector2(1f, 0.5f);
+            brt.sizeDelta = new Vector2(0f, 300f);
+            brt.anchoredPosition = new Vector2(0f, 40f);
+
+            var ivory = new Color(0.95f, 0.93f, 0.89f);
+            var titleText = MakeLine(go.transform, UIBuild.SmallCaps(title, 76), 60, ivory, 95f);
+            titleText.supportRichText = true;
+            MakeRule(go.transform, ivory, 30f, 640f);
+            MakeRule(go.transform, ivory, 165f, 420f);
+            MakeLine(go.transform, hint, 32, new Color(0.74f, 0.72f, 0.68f), -25f);
         }
 
-        void MakeLine(Transform parent, string value, int size, Color color, float y)
+        Text MakeLine(Transform parent, string value, int size, Color color, float y)
         {
             var t = UIBuild.MakeText("Text", parent, font, size, color);
             t.text = value;
             var rt = t.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(0f, y);
-            t.gameObject.AddComponent<Outline>().effectColor = new Color(0.05f, 0.04f, 0.08f, 0.9f);
+            var sh = t.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            sh.effectDistance = new Vector2(2f, -3f);
+            return t;
+        }
+
+        // Duong ke manh (cho hoa van orn_divider trong PROMPT_VE_UI.md).
+        static void MakeRule(Transform parent, Color color, float y, float width)
+        {
+            var go = new GameObject("Rule", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.color = new Color(color.r, color.g, color.b, 0.75f);
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(width, 2f);
+            rt.anchoredPosition = new Vector2(0f, y);
         }
     }
 }
