@@ -60,6 +60,7 @@ namespace LuHanh.Player
                 channeling = true;
                 timer = 0f;
                 controller.SetRunMultiplier(0f); // dung yen khi Focus
+                controller.SetMoveLocked(true);  // bam trai/phai khong chay animation di chuyen, khong quay mat
             }
 
             timer += Time.deltaTime;
@@ -81,7 +82,7 @@ namespace LuHanh.Player
             if (!channeling) return;
             channeling = false;
             timer = 0f;
-            if (controller) controller.SetRunMultiplier(1f);
+            if (controller) { controller.SetRunMultiplier(1f); controller.SetMoveLocked(false); }
             if (vessel) vessel.ShowHoldProgress(0f);
         }
     }

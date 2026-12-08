@@ -203,6 +203,12 @@ namespace LuHanh.Player
         /// <summary>Nhan toc do chay toi da (dang Shadow). 1 = binh thuong.</summary>
         public void SetRunMultiplier(float multiplier) => mover.SpeedMultiplier = multiplier;
 
+        /// <summary>Khoa phim trai/phai (Focus): dung yen, khong quay mat, khong animation chay.</summary>
+        public void SetMoveLocked(bool locked)
+        {
+            if (input != null) input.HorizontalLocked = locked;
+        }
+
         /// <summary>Quay mat theo dau cua <paramref name="direction"/> (vd chem tu dinh vi).</summary>
         public void Face(float direction) => facing.FaceTowards(direction);
 

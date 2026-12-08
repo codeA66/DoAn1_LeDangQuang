@@ -23,8 +23,16 @@ namespace LuHanh.Player
             this.bufferDuration = bufferDuration;
         }
 
-        /// <summary>-1 sang trai, +1 sang phai.</summary>
-        public float Horizontal { get; private set; }
+        float rawHorizontal;
+
+        /// <summary>
+        /// Khoa phim trai/phai (vd dang Focus): coi nhu khong bam -> FSM khong vao Run, khong quay mat, khong animation chay.
+        /// Van ghi nhan phim that nen mo khoa la di chuyen tiep ngay neu con giu.
+        /// </summary>
+        public bool HorizontalLocked { get; set; }
+
+        /// <summary>-1 sang trai, +1 sang phai (0 khi dang khoa).</summary>
+        public float Horizontal => HorizontalLocked ? 0f : rawHorizontal;
 
         /// <summary>-1 xuong, +1 len. Dung cho huong dash va roi nhanh.</summary>
         public float Vertical { get; private set; }
@@ -48,7 +56,7 @@ namespace LuHanh.Player
 
         public void SetMove(Vector2 value)
         {
-            Horizontal = Mathf.Clamp(value.x, -1f, 1f);
+            rawHorizontal = Mathf.Clamp(value.x, -1f, 1f);
             Vertical = Mathf.Clamp(value.y, -1f, 1f);
         }
 
