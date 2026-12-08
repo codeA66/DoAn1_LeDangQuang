@@ -28,6 +28,9 @@ namespace LuHanh.UI
         [SerializeField] Color mutedColor = new(0.55f, 0.55f, 0.62f);
         [SerializeField] Color accentColor = new(0.72f, 1f, 0.94f);               // #B8FFF0 (co loi)
         [SerializeField] Color warnColor = new(0.92f, 0.4f, 0.28f);               // #EA6547
+        [Tooltip("Bo cuc cua hang kieu Hollow Knight (do tu video): bang den nua phai man hinh, khung vien manh, " +
+                 "dong dang chon co duong ke tren/duoi, don sac trang nga. Bat thi bo qua mau ben tren.")]
+        [SerializeField] bool hollowKnightStyle = true;
 
         UpgradeDefinition[] items;
         GameObject root;
@@ -172,8 +175,17 @@ namespace LuHanh.UI
                 if (!has) continue;
                 var def = items[i];
                 int lv = PlayerUpgrades.Level(def);
-                row.text = (i == selected ? "> " : "   ") + def.displayName + "   " + Pips(lv, def.MaxLevel);
-                row.color = i == selected ? accentColor : textColor;
+                row.text = hollowKnightStyle ? def.displayName + "   " + Pips(lv, def.MaxLevel)
+                                             : (i == selected ? "> " : "   ") + def.displayName + "   " + Pips(lv, def.MaxLevel);
+                row.color = i == selected ? (hollowKnightStyle ? textColor : accentColor) : (hollowKnightStyle ? mutedColor : textColor);
+            }
+
+            if (hollowKnightStyle && selRuleTop)
+            {
+                // Duong ke tren/duoi dong dang chon (cho shop_select_rule trong PROMPT_VE_UI.md).
+                var y = rowTexts[selected].rectTransform.anchoredPosition.y;
+                selRuleTop.rectTransform.anchoredPosition = new Vector2(RowX, y + 30f);
+                selRuleBottom.rectTransform.anchoredPosition = new Vector2(RowX, y - 30f);
             }
 
             var d = items[selected];
@@ -189,7 +201,7 @@ namespace LuHanh.UI
             else
             {
                 detailCost.text = "Cost:  " + cost + " Shards";
-                detailCost.color = ShardWallet.Count >= cost ? accentColor : warnColor;
+                detailCost.color = ShardWallet.Count >= cost ? (hollowKnightStyle ? textColor : accentColor) : warnColor;
             }
             shardsText.text = "Shards:  " + ShardWallet.Count;
             detailIcon.enabled = d.icon;
@@ -221,8 +233,78 @@ namespace LuHanh.UI
 
         // ---------- Dung giao dien ----------
 
+        const float RowX = -230f;
+        Image selRuleTop, selRuleBottom;
+
+        // Cua hang kieu Hollow Knight: bang den o nua phai, ca nua trai van thay canh game.
+        void BuildHollowKnight()
+        {
+            dimColor = new Color(0f, 0f, 0f, 0.25f);
+            panelColor = new Color(0.02f, 0.02f, 0.03f, 0.94f);
+            borderColor = new Color(0.95f, 0.93f, 0.89f, 0.8f);   // #F2EEE4
+            textColor = new Color(0.95f, 0.93f, 0.89f);
+            mutedColor = new Color(0.55f, 0.53f, 0.5f);
+
+            root = new GameObject("UpgradeShop", typeof(RectTransform));
+            root.transform.SetParent(transform, false);
+            UIBuild.SetupOverlay(root, 70);
+
+            var dim = MakeImage("Dim", root.transform, dimColor, Vector2.zero);
+            var drt = dim.rectTransform; drt.anchorMin = Vector2.zero; drt.anchorMax = Vector2.one; drt.sizeDelta = Vector2.zero;
+
+            var panel = MakeImage("Panel", root.transform, panelColor, new Vector2(940f, 800f));
+            panel.rectTransform.anchoredPosition = new Vector2(430f, 0f);
+            var pt = panel.transform;
+            // Khung vien manh + hinh thoi giua canh tren/duoi (cho panel_shop trong PROMPT_VE_UI.md).
+            void Line(Vector2 pos, Vector2 size) => MakeImage("Frame", pt, borderColor, size).rectTransform.anchoredPosition = pos;
+            Line(new Vector2(0f, 392f), new Vector2(900f, 2f));
+            Line(new Vector2(0f, -392f), new Vector2(900f, 2f));
+            Line(new Vector2(-452f, 0f), new Vector2(2f, 760f));
+            Line(new Vector2(452f, 0f), new Vector2(2f, 760f));
+            foreach (var y in new[] { 392f, -392f })
+            {
+                var gem = MakeImage("Gem", pt, borderColor, new Vector2(16f, 16f));
+                gem.rectTransform.anchoredPosition = new Vector2(0f, y);
+                gem.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            }
+
+            var titleText = Label("Title", pt, 50, textColor, new Vector2(0f, 330f), new Vector2(860f, 70f), TextAnchor.MiddleCenter);
+            titleText.supportRichText = true;
+            titleText.text = UIBuild.SmallCaps(title, 62);
+            Line(new Vector2(0f, 285f), new Vector2(560f, 1f));
+
+            rowTexts = new Text[6];
+            for (int i = 0; i < rowTexts.Length; i++)
+                rowTexts[i] = Label("Row" + i, pt, 34, mutedColor, new Vector2(RowX, 200f - i * 72f), new Vector2(400f, 56f), TextAnchor.MiddleCenter);
+            selRuleTop = MakeImage("SelectTop", pt, borderColor, new Vector2(380f, 1f));
+            selRuleBottom = MakeImage("SelectBottom", pt, borderColor, new Vector2(380f, 1f));
+
+            var divider = MakeImage("Divider", pt, new Color(borderColor.r, borderColor.g, borderColor.b, 0.2f), new Vector2(1f, 520f));
+            divider.rectTransform.anchoredPosition = new Vector2(0f, -10f);
+
+            detailIcon = MakeImage("Icon", pt, Color.white, new Vector2(96f, 96f));
+            detailIcon.rectTransform.anchoredPosition = new Vector2(230f, 190f);
+            detailName = Label("Name", pt, 40, textColor, new Vector2(230f, 110f), new Vector2(400f, 56f), TextAnchor.MiddleCenter);
+            detailLevel = Label("Level", pt, 28, mutedColor, new Vector2(230f, 70f), new Vector2(400f, 40f), TextAnchor.MiddleCenter);
+            detailDesc = Label("Desc", pt, 28, textColor, new Vector2(230f, -15f), new Vector2(380f, 120f), TextAnchor.UpperLeft);
+            detailDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
+            detailNow = Label("Now", pt, 30, mutedColor, new Vector2(230f, -105f), new Vector2(380f, 40f), TextAnchor.MiddleLeft);
+            detailNext = Label("Next", pt, 30, textColor, new Vector2(230f, -145f), new Vector2(380f, 40f), TextAnchor.MiddleLeft);
+            detailCost = Label("Cost", pt, 34, textColor, new Vector2(230f, -210f), new Vector2(380f, 46f), TextAnchor.MiddleLeft);
+            shardsText = Label("Shards", pt, 30, mutedColor, new Vector2(230f, -255f), new Vector2(380f, 40f), TextAnchor.MiddleLeft);
+
+            messageText = Label("Message", pt, 30, accentColor, new Vector2(0f, -315f), new Vector2(860f, 40f), TextAnchor.MiddleCenter);
+            var leave = Label("Leave", pt, 26, mutedColor, new Vector2(-300f, -360f), new Vector2(300f, 36f), TextAnchor.MiddleLeft);
+            leave.text = "Esc  -  Leave";
+            var buy = Label("Buy", pt, 26, mutedColor, new Vector2(300f, -360f), new Vector2(300f, 36f), TextAnchor.MiddleRight);
+            buy.text = "J / Enter  -  Buy";
+
+            root.SetActive(false);
+        }
+
         void Build()
         {
+            if (hollowKnightStyle) { BuildHollowKnight(); return; }
             root = new GameObject("UpgradeShop", typeof(RectTransform));
             root.transform.SetParent(transform, false);
             UIBuild.SetupOverlay(root, 70);
