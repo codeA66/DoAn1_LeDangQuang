@@ -17,9 +17,11 @@ namespace LuHanh.Level
     {
         const float FlashTime = 0.25f;
         const float IrisCloseTime = 0.55f;
-        const float CardInTime = 0.7f;
-        const float TitleHoldTime = 1.6f;
-        const float CardFadeTime = 0.6f;
+        // The ten khu kieu Hollow Knight (do tu video): hien de len canh luc dang choi, mo cham, giu, tat cham.
+        const float CardInTime = 1.2f;
+        const float TitleHoldTime = 2f;
+        const float CardFadeTime = 1.8f;
+        const float CardRaise = 240f;   // dat the o nua tren man hinh (khung 1920x1080)
         const int TitleSize = 92;
         const int TitleCapSize = 118;
         const float OrnamentY = 118f;
@@ -28,10 +30,11 @@ namespace LuHanh.Level
 
         static readonly int CenterId = Shader.PropertyToID("_Center");
         static readonly int RadiusId = Shader.PropertyToID("_Radius");
-        static readonly Color CodeColor = new Color(0.72f, 1f, 0.94f, 1f);      // #B8FFF0
-        static readonly Color TitleColor = new Color(0.93f, 0.91f, 0.97f, 1f);
-        static readonly Color GlowColor = new Color(0.62f, 0.55f, 0.85f, 0.35f);
-        static readonly Color OrnamentColor = new Color(0.93f, 0.91f, 0.97f, 0.95f);
+        // Don sac trang nga tren den nhu Hollow Knight.
+        static readonly Color CodeColor = new Color(0.74f, 0.72f, 0.68f, 1f);   // #BDB8AE (phu de)
+        static readonly Color TitleColor = new Color(0.95f, 0.93f, 0.89f, 1f);  // #F2EEE4
+        static readonly Color GlowColor = new Color(0f, 0f, 0f, 0.35f);
+        static readonly Color OrnamentColor = new Color(0.95f, 0.93f, 0.89f, 0.95f);
 
         static SceneTransition instance;
 
@@ -41,6 +44,14 @@ namespace LuHanh.Level
         CanvasGroup card;
         Text codeText;
         Text titleText;
+        Coroutine cardRoutine;
+
+        void StopCard()
+        {
+            if (cardRoutine != null) StopCoroutine(cardRoutine);
+            cardRoutine = null;
+            if (card) card.alpha = 0f;
+        }
         Image ornTop, ornBottom;
         RectTransform[] motes;
         bool busy;
@@ -96,7 +107,9 @@ namespace LuHanh.Level
             var cardGo = new GameObject("Card", typeof(RectTransform), typeof(CanvasGroup));
             cardGo.transform.SetParent(transform, false);
             Stretch((RectTransform)cardGo.transform);
+            ((RectTransform)cardGo.transform).anchoredPosition = new Vector2(0f, CardRaise);
             card = cardGo.GetComponent<CanvasGroup>();
+            card.blocksRaycasts = false;
             card.alpha = 0f;
 
             var fallback = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -106,8 +119,9 @@ namespace LuHanh.Level
             ornTop = MakeOrnament("OrnamentTop", ornament, OrnamentY, false);
             ornBottom = MakeOrnament("OrnamentBottom", ornament, -OrnamentY - 20f, true);
 
-            codeText = UIBuild.MakeText("Code", card.transform, style && style.levelCodeFont ? style.levelCodeFont : fallback, 34, CodeColor);
-            ((RectTransform)codeText.transform).anchoredPosition = new Vector2(0f, 62f);
+            codeText = UIBuild.MakeText("Code", card.transform, style && style.levelCodeFont ? style.levelCodeFont : fallback, 30, CodeColor);
+            // Phu de nho ngay duoi ten (Hollow Knight: "THE FADING TOWN" duoi "DIRTMOUTH").
+            ((RectTransform)codeText.transform).anchoredPosition = new Vector2(0f, -88f);
 
             titleText = UIBuild.MakeText("Title", card.transform, style && style.nameFont ? style.nameFont : fallback, TitleSize, TitleColor);
             titleText.supportRichText = true;
@@ -122,7 +136,7 @@ namespace LuHanh.Level
             motes = new RectTransform[14];
             for (int i = 0; i < motes.Length; i++)
             {
-                var m = MakeImage("Mote", card.transform, new Color(0.6f, 0.95f, 1f, Random.Range(0.25f, 0.7f)));
+                var m = MakeImage("Mote", card.transform, new Color(1f, 0.98f, 0.94f, Random.Range(0.2f, 0.6f)));
                 float s = Random.Range(3f, 7f);
                 m.rectTransform.sizeDelta = new Vector2(s, s);
                 motes[i] = m.rectTransform;
@@ -186,6 +200,7 @@ namespace LuHanh.Level
 
         IEnumerator Run(string sceneName, string code, string title, Vector3? irisWorld, LevelPortal arrival)
         {
+            StopCard();
             busy = true;
             iris.enabled = true;
             iris.raycastTarget = true;
@@ -214,6 +229,7 @@ namespace LuHanh.Level
 
         IEnumerator Intro(string code, string title, LevelPortal arrival)
         {
+            StopCard();
             busy = true;
             iris.enabled = true;
             iris.raycastTarget = true;
@@ -228,7 +244,6 @@ namespace LuHanh.Level
             var player = GameObject.FindWithTag("Player");
             if (arrival && player) arrival.BeginArrival(player);
 
-            if (!string.IsNullOrEmpty(code)) yield return ShowCard(code, title ?? "");
 
             Vector2 open = player ? ToViewport(player.transform.position + Vector3.up * 0.9f) : new Vector2(0.5f, 0.5f);
             if (arrival && player) arrival.PlayArrival();
@@ -242,6 +257,8 @@ namespace LuHanh.Level
             iris.enabled = false;
             iris.raycastTarget = false;
             busy = false;
+            // Ten khu hien de len canh sau khi man hinh mo, khong chan nguoi choi.
+            if (!string.IsNullOrEmpty(code)) cardRoutine = StartCoroutine(ShowCard(code, title ?? ""));
         }
 
         IEnumerator ShowCard(string code, string title)

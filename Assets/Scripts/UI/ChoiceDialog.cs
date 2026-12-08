@@ -15,12 +15,13 @@ namespace LuHanh.UI
         static ChoiceDialog instance;
 
         [SerializeField] float charsPerSecond = 45f;
-        [SerializeField] Color panelColor = new(0.047f, 0.039f, 0.078f, 0.9f);   // #0C0A14
-        [SerializeField] Color borderColor = new(0.95f, 0.96f, 0.97f, 0.85f);     // #F2F4F8
-        [SerializeField] Color nameColor = new(0.75f, 0.85f, 0.95f);              // #BFD8F2
-        [SerializeField] Color textColor = new(0.95f, 0.96f, 0.97f);
-        [SerializeField] Color selectedColor = new(0.72f, 1f, 0.94f);             // #B8FFF0
-        [SerializeField] Color idleColor = new(0.55f, 0.55f, 0.62f);
+        // Kieu Hollow Knight (do tu video): nen den trong suot ~50%, khong hop vien, don sac trang nga.
+        [SerializeField] Color panelColor = new(0.02f, 0.02f, 0.03f, 0.55f);
+        [SerializeField] Color borderColor = new(0.95f, 0.93f, 0.89f, 0.8f);      // duong ke tren/duoi #F2EEE4
+        [SerializeField] Color nameColor = new(0.74f, 0.72f, 0.68f);              // #BDB8AE
+        [SerializeField] Color textColor = new(0.95f, 0.93f, 0.89f);              // #F2EEE4
+        [SerializeField] Color selectedColor = new(0.95f, 0.93f, 0.89f);
+        [SerializeField] Color idleColor = new(0.45f, 0.44f, 0.41f);
 
         CanvasGroup group;
         Text nameText, bodyText;
@@ -75,6 +76,7 @@ namespace LuHanh.UI
             for (int i = 0; i < optionTexts.Length; i++) optionTexts[i].gameObject.SetActive(i < choices.Length);
             open = true;
             group.alpha = 1f;
+            SetHud(false);   // Hollow Knight an HUD khi noi chuyen
             Refresh();
         }
 
@@ -82,6 +84,7 @@ namespace LuHanh.UI
         {
             open = false;
             group.alpha = 0f;
+            SetHud(true);
             var cb = onChosen;
             onChosen = null;
             cb?.Invoke(choice);
@@ -140,11 +143,18 @@ namespace LuHanh.UI
             group.alpha = 0f;
             group.blocksRaycasts = false;
 
-            // Khung: vien sang + nen toi, dat giua phia duoi man hinh.
-            var border = MakeImage("Border", transform, borderColor, new Vector2(1100f, 300f));
-            border.rectTransform.anchorMin = border.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-            border.rectTransform.anchoredPosition = new Vector2(0f, 220f);
-            var panel = MakeImage("Panel", border.transform, panelColor, new Vector2(1092f, 292f));
+            // Khung thoai kieu Hollow Knight: tren cung man hinh, nen den trong suot, duong ke mong tren/duoi
+            // (cho hoa van orn_dialog_* trong PROMPT_VE_UI.md), khong hop vien.
+            var panel = MakeImage("Panel", transform, panelColor, new Vector2(1180f, 300f));
+            panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            panel.rectTransform.anchoredPosition = new Vector2(0f, -250f);
+            var top = MakeImage("LineTop", panel.transform, borderColor, new Vector2(1000f, 2f));
+            top.rectTransform.anchoredPosition = new Vector2(0f, 150f);
+            var bottom = MakeImage("LineBottom", panel.transform, borderColor, new Vector2(620f, 2f));
+            bottom.rectTransform.anchoredPosition = new Vector2(0f, -150f);
+            var gem = MakeImage("LineGem", panel.transform, borderColor, new Vector2(12f, 12f));
+            gem.rectTransform.anchoredPosition = new Vector2(0f, 150f);
+            gem.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
 
             nameText = UIBuild.MakeText("Name", panel.transform, font, 34, nameColor);
             nameText.alignment = TextAnchor.MiddleLeft;
@@ -165,6 +175,19 @@ namespace LuHanh.UI
                 t.rectTransform.sizeDelta = new Vector2(240f, 50f);
                 t.rectTransform.anchoredPosition = new Vector2(-380f + i * 260f, -100f);
                 optionTexts[i] = t;
+            }
+        }
+
+        // An / hien HUD (canvas chua thanh mau va binh Focus).
+        static void SetHud(bool visible)
+        {
+            foreach (var hud in FindObjectsByType<HealthUI>(FindObjectsInactive.Exclude))
+            {
+                var canvas = hud.GetComponentInParent<Canvas>();
+                if (!canvas) continue;
+                var g = canvas.GetComponent<CanvasGroup>();
+                if (!g) g = canvas.gameObject.AddComponent<CanvasGroup>();
+                g.alpha = visible ? 1f : 0f;
             }
         }
 
