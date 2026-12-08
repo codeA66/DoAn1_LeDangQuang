@@ -2656,7 +2656,7 @@ Cấu trúc game: **mỗi cụm 3 màn, màn thứ 3 có boss**, mỗi màn dạ
 | `LevelList.cs` | ScriptableObject danh sách màn theo thứ tự: mỗi dòng `sceneName`, `code` (1-1), `title`, `hasBoss`; `completeScene` = scene sau màn cuối |
 | `LevelPortal.cs` | Cổng: mở sẵn hoặc ẩn chờ `Open()`; chạm vào thì khóa điều khiển, hút nhân vật vào tâm, gọi chuyển màn |
 | `SceneTransition.cs` | Tự tạo lần đầu dùng, sống xuyên scene (`DontDestroyOnLoad`): tối dần 0.45s → tải scene → thẻ tên màn 1.3s → sáng dần 0.6s. Chạy bằng thời gian thực |
-| `LevelProgress.cs` | Lưu màn xa nhất đã mở (PlayerPrefs `LuHanh.UnlockedLevel`) cho menu chọn màn sau này |
+| `LevelProgress.cs` | Lưu màn xa nhất đã mở trong hồ sơ đang chơi |
 | `LevelCompleteScreen.cs` | Màn hình sau màn cuối: bấm phím bất kỳ (sau 1.5s) để chơi lại từ màn đầu |
 
 ### Danh sách màn hiện tại (`Assets/Settings/LevelList.asset`)
@@ -2896,8 +2896,9 @@ Mỗi **màn** (chủ đề, không phải tên scene LevelX) có một tông á
 ## 9e. Kỹ năng mở khóa, checkpoint, lưu game (màn 2)
 
 ### Lưu game — `Core/SaveGame.cs`
-- File JSON `save.json` trong `Application.persistentDataPath` (Windows: `%USERPROFILE%/AppData/LocalLow/DefaultCompany/Shadow Knight`). Lưu: scene + vị trí ghế ngồi cuối, kỹ năng đã mở (`unlockedSkills`: danh sách tên trong enum `Skill`; hai trường cũ `wallCling` / `orbShot` chỉ còn để đọc file lưu cũ — xem mục 9f). Shadow vẫn lưu bằng PlayerPrefs như cũ.
-- Chơi lại từ đầu: menu **LuHanh → Save → Xoa file luu (choi lai tu dau)**.
+- Bốn hồ sơ dùng `save.json`, `save-2.json`, `save-3.json` và `save-4.json` trong `Application.persistentDataPath`. Tên thư mục gốc phụ thuộc vào Company Name và Product Name của build đang chạy.
+- Mỗi hồ sơ lưu scene và vị trí ghế cuối, kỹ năng, Shadow, Shards, nâng cấp, lối bí mật và mốc mở màn. Hai trường `wallCling` và `orbShot` vẫn đọc được từ các file cũ. Khi mở ô 1 lần đầu, hệ thống thu nhận tiến độ Shadow và mốc mở màn từ PlayerPrefs của bản cũ.
+- Menu Unity Editor **LuHanh → Save → Xoa file luu (choi lai tu dau)** đặt lại tiến độ của ô đang chơi.
 
 ### Kỹ năng — `Player/PlayerSkills.cs` + vật phẩm `Level/SkillPickup.cs`
 - Prefab vật phẩm: `Prefabs/Level/SkillPickup_WallCling.prefab`, `SkillPickup_OrbShot.prefab` (trigger, chạm là mở khóa + lưu + hiện chữ hướng dẫn 4 s). Hình vật phẩm hiện tạm dùng frame quả cầu (Orb / OrbShadow) — chưa có art riêng.
@@ -3120,6 +3121,12 @@ Khi dựng khiên, đòn ngang từ trước bị chắn. Đòn ngang từ lưng
 `Assets/Prefabs/Enemies/Man3/Riftbell.prefab` có gốc ở móc bám vách. Hai sheet PPU 128 gồm sáu tư thế thân và sáu khung hiệu ứng `Fault Pulse`. `RiftbellController` chỉ đặt dấu nứt khi có bề mặt sàn đủ rộng dưới chân người chơi ở cao độ gờ đã cấu hình. Điểm đánh dấu được khóa khi dấu nứt xuất hiện. Sau 0,50 giây, tinh thể trồi và gây một điểm sát thương trong 0,22 giây. Đánh trúng Riftbell khi báo đòn có thể hủy dấu nứt. Khi quái ngừng hoạt động hoặc reset, hiệu ứng và collider được tắt.
 
 Level4 có một Riftbell ở vách bậc cuối `Room Content/R09 Winch Gallery`, gốc world (19,96; −39,10), quay trái về gờ x16–20 ở y−41. Gờ thấp hơn và bệ giữa phòng là chỗ lấy đà trước khi vào tầm. Khi người chơi đáp xuống gờ trên, quái chỉ đánh dấu khi hai phía của vết nứt còn nằm trên mặt đất cùng cao độ. Cách bố trí lấy tham chiếu từ các đoạn quái bám địa hình xen giữa bệ ở Crystal Peak.
+
+## 9h. Menu chính, hồ sơ và Options
+
+- `Assets/Scenes/MainMenu.unity` đứng đầu danh sách scene của Build Profiles. Để thử luồng khởi động trong Editor, mở scene này rồi bấm Play. Menu dùng font Beholden Book và ảnh nền ghép từ art của project ở `Assets/Art/Menu/TitleBackdrop.jpg`.
+- **Start Game** mở bốn ô theo lưới 2×2. **New Game** tạo file riêng rồi vào Level1. **Continue** đọc lại file và mở scene của ghế cuối. Nếu hồ sơ chưa có ghế, game mở Level1. Khi file đọc lỗi hoặc scene không có trong build, menu hiện trạng thái lỗi.
+- **Options** lưu chung cho cả bốn hồ sơ. Các mục gồm Game, Audio, Video, Controller và Keyboard. Đổi phím được áp dụng khi vào màn tiếp theo. **Reset Defaults** đặt lại mục đang mở. Chế độ cửa sổ và độ phân giải áp dụng trong bản build. Mức Music được lưu để dùng khi có nhạc nền.
 
 ## 10. Lỗi hay gặp và cách xử lý
 
@@ -3478,3 +3485,4 @@ Tile: đã duyệt 32×32, PPU 32; xuất 16 PNG kích thước thật 32×32 tr
 259. Dựng R16–R20 trong Level4 theo sơ đồ đã duyệt (mục 9g). Mở hốc R15, đặt bốn máy ép R17 và ghế R18, nối hố R19 với giàn R20. Cài điểm nối chờ R21 tại (134; −105). Unity đã mở lại scene đã lưu, kiểm tra năm cửa nối, Dash qua bốn máy ép, mất đúng một máu và trở về khoang an toàn khi trúng ép, ngồi ghế R18, hai cú Pogo ở R19 và cú Nhảy đôi lên bệ lật R20. Lượt thử ở R19 có Dash qua tia dọc, lượt thử cú Nhảy đôi tạm tắt Shardwing để đo riêng tầm nhảy. Log ở `Logs/Level4_R16_R20_Run4.log`.
 260. Sửa Focus: đang Focus mà bấm trái/phải thì nhân vật không còn vào trạng thái chạy (animation đi bộ, quay mặt). `MovementInput.HorizontalLocked` (coi như không bấm, vẫn ghi phím thật), `PlayerController.SetMoveLocked`, `PlayerFocus` khóa khi bắt đầu Focus và mở khi dừng. Biên dịch batchmode: không lỗi ở các file này (lỗi CS1501 còn lại ở `SaveGame.cs` thuộc phần menu đang sửa dở). Chưa thử trong Play.
 261. UI kiểu Hollow Knight (rút từ video gameplay, đo khung hình; prompt art `PROMPT_VE_UI.md`): tên boss góc dưới phải, căn phải, trắng ngà, giữ 5 s (`BossTitleCard.hollowKnightLayout`); thẻ tên khu hiện đè lên cảnh sau khi mở màn hình, nửa trên, mã màn thành phụ đề xám (`SceneTransition`); khung thoại Có/Không lên trên cùng, nền đen mờ, đường kẻ thay viền hộp, ẩn HUD khi nói chuyện (`ChoiceDialog`); bảng nâng cấp kiểu cửa hàng: bảng đen nửa phải, khung viền mảnh, dòng chọn có đường kẻ, chân Leave/Buy (`UpgradeShopUI.hollowKnightStyle`); chữ nhặt kỹ năng thành dải đen giữa màn hình, tên lớn trắng ngà + đường kẻ, hướng dẫn xám (`SkillPickup`). Đường kẻ / hình thoi là chỗ tạm cho hoa văn khi có art. Biên dịch batchmode không lỗi; chưa thử trong Play. HUD (cỡ mặt nạ, bình) căn lại khi gắn art mới.
+262. Tích hợp menu khởi động Shadow Knight, bốn ô lưu và Options theo bản duyệt (mục 9h). Giữ dữ liệu cũ ở ô 1 và lưu Shadow cùng mốc mở màn theo từng hồ sơ. Dùng `File.Replace` để ghi file tương thích với Unity 6000.5. Đã xem cả ba màn hình trong Unity và xác nhận **New Game** tạo file thử. Bài kiểm tra file riêng ghi và đọc đủ bốn ô qua hai tiến trình, nâng cấp JSON cũ và chặn ghi đè file hỏng. Chưa xác nhận nhân vật hồi đúng ghế trong Play Mode vì Unity hết bộ nhớ khi thử cả hai chế độ có và không có render.

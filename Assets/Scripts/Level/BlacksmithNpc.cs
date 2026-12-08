@@ -1,3 +1,4 @@
+using LuHanh.Core;
 using LuHanh.Player;
 using LuHanh.UI;
 using UnityEngine;
@@ -122,7 +123,7 @@ namespace LuHanh.Level
             prompt.alpha = 0f;
             prompt.blocksRaycasts = false;
             var t = UIBuild.MakeText("Text", go.transform, font, 34, new Color(0.72f, 1f, 0.94f));
-            t.text = "E  -  Talk";
+            t.text = GameOptions.InteractPrompt(input) + "  -  Talk";
             var rt = t.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
             rt.anchoredPosition = new Vector2(0f, 140f);

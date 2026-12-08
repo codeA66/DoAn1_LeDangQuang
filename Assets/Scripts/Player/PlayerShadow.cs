@@ -10,7 +10,7 @@ namespace LuHanh.Player
     /// trong <see cref="ShadowConfig.duration"/> giay: chay nhanh hon, chem xa hon, chem tu lao toi quai.
     /// Thanh can dan khi dang Shadow; can thi tro ve binh thuong.
     ///
-    /// Kha nang phai duoc mo khoa (nhat vat pham o Level2), luu bang PlayerPrefs.
+    /// Kha nang phai duoc mo khoa (nhat vat pham o Level2), luu theo ho so.
     /// Nguoi choi chet: thanh ve 0, het dang Shadow (IResettable).
     /// Code khac chi doc <see cref="IsActive"/> va cac he so, khong tu bat/tat.
     /// HIEN TAT (featureEnabled = false): phim Y dung cho Focus (<see cref="PlayerFocus"/>), Shadow khong mo khoa,
@@ -19,7 +19,6 @@ namespace LuHanh.Player
     [RequireComponent(typeof(PlayerController))]
     public class PlayerShadow : MonoBehaviour, IResettable
     {
-        const string UnlockKey = "LuHanh.ShadowUnlocked";
 
         [Tooltip("Tat = khong bao gio mo khoa Shadow (phim Y danh cho Focus - PlayerFocus). Bat lai de dung Shadow.")]
         [SerializeField] bool featureEnabled = false;
@@ -94,7 +93,7 @@ namespace LuHanh.Player
                 Debug.LogWarning("PlayerShadow chua duoc gan config, dang dung bo so mac dinh.", this);
             }
             if (visual) baseColor = visual.color;
-            IsUnlocked = featureEnabled && PlayerPrefs.GetInt(UnlockKey, 0) == 1;
+            IsUnlocked = featureEnabled && SaveGame.Data.shadowUnlocked;
 
             var playerInput = GetComponent<PlayerInput>();
             if (playerInput) action = playerInput.actions.FindAction(actionName);
@@ -122,8 +121,8 @@ namespace LuHanh.Player
         {
             if (IsUnlocked || !featureEnabled) return;
             IsUnlocked = true;
-            PlayerPrefs.SetInt(UnlockKey, 1);
-            PlayerPrefs.Save();
+            SaveGame.Data.shadowUnlocked = true;
+            SaveGame.Save();
             Unlocked?.Invoke();
         }
 
@@ -147,7 +146,8 @@ namespace LuHanh.Player
         [ContextMenu("Xoa mo khoa Shadow (de thu lai vat pham)")]
         void ClearUnlock()
         {
-            PlayerPrefs.DeleteKey(UnlockKey);
+            SaveGame.Data.shadowUnlocked = false;
+            SaveGame.Save();
             IsUnlocked = false;
         }
 

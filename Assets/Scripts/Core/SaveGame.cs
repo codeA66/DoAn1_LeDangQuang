@@ -41,23 +41,35 @@ namespace LuHanh.Core
         public System.Collections.Generic.List<string> openedSecretPassages = new();
         public System.Collections.Generic.List<string> claimedShardCaches = new();
         public System.Collections.Generic.List<string> openedShortcuts = new();
+        public bool shadowUnlocked;
+        public int unlockedLevel;
+        public int slotVersion;
     }
 
     /// <summary>
-    /// Luu game ra mot file JSON trong persistentDataPath. Doc mot lan khi can, ghi khi goi <see cref="Save"/>
-    /// (ngoi checkpoint, nhat ky nang). Shadow van luu bang PlayerPrefs nhu cu.
+    /// Ghi tien do vao ho so dang choi. O 1 giu duong dan save.json cua ban cu.
     /// </summary>
     public static class SaveGame
     {
-        static SaveData data;
+        public const int SlotCount = 4;
+        public enum SlotState { Empty, Ready, Unreadable }
 
-        static string FilePath => Path.Combine(Application.persistentDataPath, "save.json");
+        static SaveData data;
+        static bool readFailed;
+        public static int ActiveSlot { get; private set; } = 1;
+        static string Root => Application.persistentDataPath;
+
+        static string FilePath(int slot) => Path.Combine(Root, slot == 1 ? "save.json" : $"save-{slot}.json");
 
         public static SaveData Data
         {
             get
             {
-                if (data == null) Load();
+                if (data == null)
+                {
+                    readFailed = ReadSlot(ActiveSlot, out data) == SlotState.Unreadable;
+                    data ??= new SaveData();
+                }
                 return data;
             }
         }
@@ -65,39 +77,124 @@ namespace LuHanh.Core
         public static bool HasCheckpointIn(string sceneName) =>
             !string.IsNullOrEmpty(Data.checkpointScene) && Data.checkpointScene == sceneName;
 
-        public static void Save()
+        public static bool Save()
         {
-            try { File.WriteAllText(FilePath, JsonUtility.ToJson(Data, true)); }
-            catch (Exception e) { Debug.LogWarning("Khong ghi duoc file luu: " + e.Message); }
+            var current = Data;
+            return !readFailed && WriteSlot(ActiveSlot, current);
         }
 
-        /// <summary>Xoa file luu (choi lai tu dau).</summary>
-        public static void Delete()
+        public static SlotState ReadSlot(int slot, out SaveData profile)
         {
-            data = new SaveData();
-            if (File.Exists(FilePath)) File.Delete(FilePath);
-        }
-
-        static void Load()
-        {
-            data = null;
+            ValidateSlot(slot);
+            profile = null;
             try
             {
-                if (File.Exists(FilePath)) data = JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath));
+                string json = File.ReadAllText(FilePath(slot));
+                profile = JsonUtility.FromJson<SaveData>(json);
+                if (profile == null) return SlotState.Unreadable;
+                if (slot == 1 && profile.slotVersion == 0)
+                    ImportLegacyProgress(profile);
+                return SlotState.Ready;
             }
-            catch (Exception e) { Debug.LogWarning("File luu hong, tao moi: " + e.Message); }
-            data ??= new SaveData();
+            catch (FileNotFoundException) { return ReadMissingSlot(slot, out profile); }
+            catch (DirectoryNotFoundException) { return ReadMissingSlot(slot, out profile); }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Khong doc duoc o luu {slot}: {e.Message}");
+                return SlotState.Unreadable;
+            }
+        }
+
+        static SlotState ReadMissingSlot(int slot, out SaveData profile)
+        {
+            profile = null;
+            if (slot != 1) return SlotState.Empty;
+            var legacy = new SaveData();
+            ImportLegacyProgress(legacy);
+            if (!legacy.shadowUnlocked && legacy.unlockedLevel == 0) return SlotState.Empty;
+            profile = legacy;
+            return SlotState.Ready;
+        }
+
+        static void ImportLegacyProgress(SaveData profile)
+        {
+            profile.shadowUnlocked = PlayerPrefs.GetInt("LuHanh.ShadowUnlocked", 0) == 1;
+            profile.unlockedLevel = PlayerPrefs.GetInt("LuHanh.UnlockedLevel", 0);
+        }
+
+        /// <summary>Mo ho so tu dia. Tao ho so rong tren dia truoc khi vao man moi.</summary>
+        public static bool TryOpenSlot(int slot, SlotState expectedState)
+        {
+            var state = ReadSlot(slot, out var profile);
+            if (state != expectedState || state == SlotState.Unreadable) return false;
+            profile ??= new SaveData();
+            if ((state == SlotState.Empty || profile.slotVersion == 0) && !WriteSlot(slot, profile, state == SlotState.Empty))
+                return false;
+            ActiveSlot = slot;
+            data = profile;
+            readFailed = false;
+            return true;
+        }
+
+        static bool WriteSlot(int slot, SaveData profile, bool createOnly = false)
+        {
+            string path = FilePath(slot);
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                Directory.CreateDirectory(Root);
+                profile.slotVersion = 1;
+                File.WriteAllText(temporary, JsonUtility.ToJson(profile, true));
+                if (!createOnly && File.Exists(path)) File.Replace(temporary, path, null);
+                else File.Move(temporary, path);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Khong ghi duoc o luu {slot}: {e.Message}");
+                return false;
+            }
+            finally
+            {
+                if (File.Exists(temporary))
+                {
+                    try { File.Delete(temporary); }
+                    catch (IOException e) { Debug.LogWarning(e.Message); }
+                    catch (UnauthorizedAccessException e) { Debug.LogWarning(e.Message); }
+                }
+            }
+        }
+
+        static void ValidateSlot(int slot)
+        {
+            if (slot < 1 || slot > SlotCount) throw new ArgumentOutOfRangeException(nameof(slot));
+        }
+
+        /// <summary>Xoa tien do cua rieng o dang choi.</summary>
+        public static void Delete()
+        {
+            File.Delete(FilePath(ActiveSlot));
+            data = new SaveData();
+            // Giu mot ho so moi neu o 1 co PlayerPrefs doi cu, de tien do cu khong xuat hien lai.
+            if (ReadMissingSlot(ActiveSlot, out _) == SlotState.Ready)
+                WriteSlot(ActiveSlot, data, true);
+            readFailed = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => data = null;
+        static void ResetStatics()
+        {
+            ActiveSlot = 1;
+            data = null;
+            readFailed = false;
+        }
 
 #if UNITY_EDITOR
         [UnityEditor.MenuItem("LuHanh/Save/Xoa file luu (choi lai tu dau)")]
         static void DeleteMenu()
         {
             Delete();
-            Debug.Log("Da xoa file luu: " + FilePath);
+            Debug.Log("Da xoa tien do cua o " + ActiveSlot);
         }
 #endif
     }

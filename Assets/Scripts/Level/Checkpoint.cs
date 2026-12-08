@@ -61,6 +61,7 @@ namespace LuHanh.Level
         PlayerController controller;
         PlayerHealth health;
         PlayerActionAnimation actionAnimation;
+        PlayerInput input;
         MonoBehaviour[] blockWhileSitting;
         InputAction interact, jump;
         Sprite[] frames;
@@ -94,7 +95,7 @@ namespace LuHanh.Level
                     controller, p.GetComponent<PlayerAttack>(), p.GetComponent<PlayerOrbShot>(), p.GetComponent<PlayerShadow>(),
                     p.GetComponent<PlayerFocus>()
                 };
-                var input = p.GetComponent<PlayerInput>();
+                input = p.GetComponent<PlayerInput>();
                 if (input)
                 {
                     interact = input.actions.FindAction(interactAction);
@@ -163,8 +164,8 @@ namespace LuHanh.Level
             }
             SaveGame.Data.checkpointScene = gameObject.scene.name;
             SaveGame.Data.checkpointPosition = Seat;
-            SaveGame.Save();
-            StartCoroutine(SitFx());
+            bool saved = SaveGame.Save();
+            StartCoroutine(SitFx(saved));
             RespawnManager.RespawnDefeatedEnemies(Room.At(Seat));
 
             frame = 0;
@@ -229,7 +230,7 @@ namespace LuHanh.Level
         }
 
         /// <summary>Luc vua ngoi: hat bung ra, den loe rong roi thu ve, chop sang man hinh, chu "Game Saved".</summary>
-        System.Collections.IEnumerator SitFx()
+        System.Collections.IEnumerator SitFx(bool saved)
         {
             Sfx.Play(SfxId.Bench);
             if (burst) burst.Emit(burstCount);
@@ -257,6 +258,7 @@ namespace LuHanh.Level
 
             // Chu "Game Saved" hien mo roi tat.
             if (!savedText) yield break;
+            savedText.GetComponentInChildren<Text>().text = saved ? "Game Saved" : "Unable to Save";
             for (t = 0f; t < savedTextTime; t += Time.deltaTime)
             {
                 savedText.alpha = Mathf.Clamp01(Mathf.Min(t, savedTextTime - t) * 3f);
@@ -274,7 +276,7 @@ namespace LuHanh.Level
             prompt.alpha = 0f;
             prompt.blocksRaycasts = false;
             var t = UIBuild.MakeText("Text", go.transform, font, 34, new Color(0.72f, 1f, 0.94f));
-            t.text = "E  -  Rest";
+            t.text = GameOptions.InteractPrompt(input) + "  -  Rest";
             var rt = t.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
             rt.anchoredPosition = new Vector2(0f, 140f);

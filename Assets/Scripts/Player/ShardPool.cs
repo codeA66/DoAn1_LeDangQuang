@@ -189,6 +189,8 @@ namespace LuHanh.Player
 
         void HideCache() { if (cache) cache.gameObject.SetActive(false); }
 
+        public void HideHud() { if (counter) counter.enabled = false; }
+
         void BuildCounter()
         {
             var go = new GameObject("ShardCounter", typeof(RectTransform));

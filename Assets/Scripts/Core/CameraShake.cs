@@ -51,7 +51,7 @@ namespace LuHanh.Core
         protected override void PostPipelineStageCallback(CinemachineVirtualCameraBase vcam,
             CinemachineCore.Stage stage, ref CameraState state, float deltaTime)
         {
-            if (stage != CinemachineCore.Stage.Noise) return;
+            if (stage != CinemachineCore.Stage.Noise || !GameOptions.CameraShake) return;
             float k = kick > 0f ? Mathf.Clamp01((Time.unscaledTime - kickTime) / kickDuration) : 1f;
             float amp = Mathf.Min(maxAmplitude, Mathf.Max(hold, kick * (1f - k) * (1f - k)));
             // Chan NaN: mot gia tri hong se lam vo vi tri camera (loi "Invalid AABB").

@@ -77,7 +77,7 @@ namespace LuHanh.Core
             var s = sources[next];
             next = (next + 1) % sources.Length;
             s.pitch = 1f + Random.Range(-e.pitchJitter, e.pitchJitter);
-            s.PlayOneShot(clip, e.volume * volumeScale * masterVolume);
+            s.PlayOneShot(clip, e.volume * volumeScale * masterVolume * GameOptions.SfxVolume);
         }
     }
 }
