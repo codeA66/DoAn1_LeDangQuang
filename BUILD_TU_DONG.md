@@ -1,31 +1,27 @@
-# Build game tự động trên GitHub
+# Build game
 
-Mỗi lần push thay đổi trong `Assets/`, `Packages/` hoặc `ProjectSettings/` lên nhánh `main`, GitHub Actions tự build bản **Windows** bằng GameCI rồi đăng lên trang **Releases** (mục "Shadow Knight (bản mới nhất)"). Workflow: `.github/workflows/build.yml`.
+## Cách 1 – Build trên máy mình (không cần cài đặt gì thêm)
 
-## Tải game về chơi
+1. **Đóng Unity.**
+2. Bấm đúp **`build_windows.bat`** ở thư mục gốc project.
+3. Chờ vài phút (Unity chạy nền, không mở cửa sổ). Xong sẽ tự mở thư mục `Builds`:
+   - `Builds\Windows\ShadowKnight.exe` – chạy chơi luôn.
+   - `Builds\ShadowKnight-Windows.zip` – gửi cho người khác.
 
-1. Mở repo trên GitHub → bên phải chọn **Releases** (hoặc vào `https://github.com/codeA66/DoAn1_LeDangQuang/releases/latest`).
-2. Tải **ShadowKnight-Windows.zip**, giải nén, chạy **ShadowKnight.exe**.
+Đang mở Unity thì dùng menu **LuHanh → Build → Windows** (ra `Builds\Windows`). Thư mục `Builds/` không đưa lên Git. Log: `Logs\build_windows.log`.
 
-Trạng thái build xem ở tab **Actions**. Muốn build lại mà không push: Actions → **Build game** → **Run workflow**.
+## Cách 2 – Build trên GitHub (artifact)
 
-## Cài đặt một lần: 3 secret Unity
+Workflow `.github/workflows/build.yml` (GameCI) **chỉ chạy khi bấm tay**: tab **Actions → Build game → Run workflow**. Chạy xong, mở lần chạy đó, kéo xuống mục **Artifacts** để tải **ShadowKnight-Windows** (giữ 30 ngày). Không tạo Release.
 
-Unity cần giấy phép để build trên máy GitHub. Vào repo → **Settings → Secrets and variables → Actions → New repository secret**, tạo 3 secret:
+Cần 3 secret (repo → **Settings → Secrets and variables → Actions → New repository secret**):
 
 | Tên | Giá trị |
 |---|---|
-| `UNITY_LICENSE` | Toàn bộ nội dung file giấy phép `Unity_lic.ulf`. Trên Windows: mở `C:\ProgramData\Unity\Unity_lic.ulf` bằng Notepad, chép hết |
+| `UNITY_LICENSE` | Toàn bộ nội dung file `C:\ProgramData\Unity\Unity_lic.ulf` |
 | `UNITY_EMAIL` | Email tài khoản Unity |
 | `UNITY_PASSWORD` | Mật khẩu tài khoản Unity |
 
-Chưa có file `.ulf`: mở **Unity Hub → Settings → Licenses → Add → Get a free personal license**, file sẽ xuất hiện ở đường dẫn trên.
+**Lưu ý:** Unity Hub mới kích hoạt giấy phép Personal kiểu mới (`%LOCALAPPDATA%\Unity\licenses\UnityEntitlementLicense.xml`), **không** tạo file `.ulf` mà GameCI cần. Thử Unity Hub → Settings → Licenses → Return license → Add → Get a free personal license rồi xem file `.ulf` có xuất hiện không. Nếu không có, dùng Cách 1.
 
-Secret chỉ GitHub đọc được khi build; không ai xem lại được nội dung, kể cả trong log.
-
-## Ghi chú
-
-- Lần build đầu mất khoảng 30–60 phút (phải nhập toàn bộ asset); các lần sau nhanh hơn nhờ cache thư mục `Library`.
-- Repo công khai nên GitHub Actions miễn phí.
-- Nếu build báo không tìm thấy image Unity `6000.5.0f1`: GameCI chưa có bản Docker cho phiên bản này. Khi đó đổi sang phiên bản Unity 6 gần nhất có image (xem https://game.ci/docs/docker/versions) bằng cách thêm `unityVersion: <phiên bản>` vào bước Build trong workflow.
-- Build ra thư mục `build/StandaloneWindows64` trên máy GitHub, tên file chạy `ShadowKnight.exe`; các scene lấy theo Build Profiles (`MainMenu` đầu tiên).
+Nếu build báo không có image Unity `6000.5.0f1`, thêm `unityVersion: <bản Unity 6 gần nhất GameCI có>` vào bước Build (danh sách: https://game.ci/docs/docker/versions).

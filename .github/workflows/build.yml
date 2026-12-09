@@ -1,4 +1,6 @@
-# Build game Windows tu dong bang GameCI, dang len trang Releases (tag "latest") de tai ve choi.
+# Build game Windows bang GameCI, ket qua la artifact "ShadowKnight-Windows" (tai o trang lan chay trong tab Actions).
+# Chi chay khi bam Actions -> Build game -> Run workflow (khong tu chay moi lan push).
+# Build tren may minh khong can secret: chay build_windows.bat.
 # Can 3 secret trong repo (Settings -> Secrets and variables -> Actions):
 #   UNITY_LICENSE  - toan bo noi dung file Unity_lic.ulf (Windows: C:\ProgramData\Unity\Unity_lic.ulf)
 #   UNITY_EMAIL    - email tai khoan Unity
@@ -7,17 +9,10 @@
 name: Build game
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'Assets/**'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
-      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -61,31 +56,9 @@ jobs:
           buildName: ShadowKnight
           versioning: None
 
-      - name: Zip
-        run: |
-          cd build/StandaloneWindows64
-          zip -qr "$GITHUB_WORKSPACE/ShadowKnight-Windows.zip" .
-
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ShadowKnight-Windows
-          path: ShadowKnight-Windows.zip
-          retention-days: 14
-
-      # Doi tag "latest" sang commit vua build roi cap nhat Release cung ten.
-      - name: Move latest tag
-        run: |
-          git tag -f latest
-          git push -f origin latest
-
-      - name: Publish release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Shadow Knight (ban moi nhat)
-          body: |
-            Ban build tu dong tu commit ${{ github.sha }}.
-            Tai ShadowKnight-Windows.zip, giai nen, chay ShadowKnight.exe.
-          files: ShadowKnight-Windows.zip
-          make_latest: true
+          path: build/StandaloneWindows64
+          retention-days: 30
