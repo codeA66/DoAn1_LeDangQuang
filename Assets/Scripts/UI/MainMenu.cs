@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using LuHanh.Core;
 using LuHanh.Level;
 using UnityEngine;
@@ -18,6 +19,15 @@ namespace LuHanh.UI
         [SerializeField] Texture2D backdrop;
         [SerializeField] LevelList levels;
         [SerializeField] InputActionAsset playerActions;
+        [SerializeField] Texture2D logoFrame;
+        [SerializeField] Texture2D divider;
+        [SerializeField] Texture2D leftPointerArt;
+        [SerializeField] Texture2D rightPointerArt;
+        [SerializeField] Texture2D panelCorner;
+        [SerializeField] Texture2D saveStrip;
+
+        const int SaveFrames = 8;
+        const float SaveFrameTime = 1f / 14f;
 
         // Kieu Hollow Knight (do tu video): don sac trang nga tren den, khong hop sang mau.
         static readonly Color Ink = Hex("#F2EEE4");
@@ -39,6 +49,8 @@ namespace LuHanh.UI
         readonly SaveGame.SlotState[] slotStates = new SaveGame.SlotState[SaveGame.SlotCount];
         readonly SaveData[] profiles = new SaveData[SaveGame.SlotCount];
         readonly Button[] slots = new Button[SaveGame.SlotCount];
+        readonly Text[] slotTitles = new Text[SaveGame.SlotCount];
+        readonly Text[] slotDetails = new Text[SaveGame.SlotCount];
         readonly Button[] categories = new Button[CategoryNames.Length];
         readonly System.Collections.Generic.List<Dropdown> dropdowns = new();
         RectTransform layout, current, options, rows, modal;
@@ -79,40 +91,36 @@ namespace LuHanh.UI
         }
 
         readonly System.Collections.Generic.Dictionary<GameObject, Text> navLabels = new();
-        Image pointerLeft, pointerRight;
+        RawImage pointerLeft, pointerRight, saveIndicator;
 
-        // Duong ke manh + hinh thoi giua (tam cho hoa van ve tay).
-        void Ornament(Transform parent, float y, float width)
-        {
-            Block("Rule", parent, (1920f - width) * 0.5f, y, width, 2, new Color(Ink.r, Ink.g, Ink.b, 0.7f));
-            var gem = Block("Gem", parent, 952, y - 7, 16, 16, Ink);
-            gem.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-        }
-
-        // Mui hoa van hai ben muc dang chon (cho orn_pointer_left/right trong PROMPT_VE_UI.md).
         void UpdatePointers()
         {
-            var selected = eventSystem ? eventSystem.currentSelectedGameObject : null;
-            bool show = selected && navLabels.TryGetValue(selected, out var label) && label;
-            if (!pointerLeft) pointerLeft = MakePointer("Pointer left");
-            if (!pointerRight) pointerRight = MakePointer("Pointer right");
+            var selected = eventSystem.currentSelectedGameObject;
+            Text label = null;
+            bool show = !loading && !modal && selected && navLabels.TryGetValue(selected, out label) && label;
+            if (!pointerLeft) pointerLeft = MakePointer("Pointer left", leftPointerArt);
+            if (!pointerRight) pointerRight = MakePointer("Pointer right", rightPointerArt);
             pointerLeft.enabled = pointerRight.enabled = show;
             foreach (var pair in navLabels)
-                if (pair.Value) pair.Value.color = pair.Key == selected ? Ink : Muted;
+                if (pair.Value) pair.Value.color = show && pair.Key == selected ? Ink : Muted;
             if (!show) return;
-            label = navLabels[selected];
-            float half = label.preferredWidth * 0.5f + 34f;
+            float half = label.preferredWidth * 0.5f + pointerLeft.rectTransform.rect.width * 0.5f + 13f;
             var anchor = (RectTransform)selected.transform;
-            pointerLeft.rectTransform.position = anchor.TransformPoint(anchor.rect.center + new Vector2(-half, 0f));
-            pointerRight.rectTransform.position = anchor.TransformPoint(anchor.rect.center + new Vector2(half, 0f));
+            PositionPointer(pointerLeft.rectTransform, anchor, -half);
+            PositionPointer(pointerRight.rectTransform, anchor, half);
         }
 
-        Image MakePointer(string name)
+        RawImage MakePointer(string name, Texture2D art)
         {
-            var img = Block(name, transform, 0, 0, 14, 14, Ink);
-            img.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            img.raycastTarget = false;
+            var img = Ornament(name, transform, art, 0, 0, 56, 42);
+            img.rectTransform.anchorMin = img.rectTransform.anchorMax = img.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             return img;
+        }
+
+        static void PositionPointer(RectTransform pointer, RectTransform item, float x)
+        {
+            if (pointer.parent != item) pointer.SetParent(item, false);
+            pointer.anchoredPosition = new Vector2(x, 0);
         }
 
         void LateUpdate() => UpdatePointers();
@@ -149,12 +157,9 @@ namespace LuHanh.UI
         void ShowMain(int focus = 0)
         {
             Show("Main", false);
-            // Kieu Hollow Knight: logo can giua o phan tren, duong ke + hinh thoi tren/duoi (cho hoa van
-            // menu_logo_frame trong PROMPT_VE_UI.md), cac muc can giua tu ~56% chieu cao, cach nhau ~70 px.
+            Ornament("Logo frame", current, logoFrame, 360, 104, 1200, 420);
             var title = Label("Title", current, "Shadow Knight", 128, 260, 205, 1400, 170, Ink);
             title.alignment = TextAnchor.MiddleCenter;
-            Ornament(current, 185, 760);
-            Ornament(current, 395, 520);
             var start = Nav(current, "Start Game", 660, 590, 600, 64, 42, ShowProfiles);
             var settings = Nav(current, "Options", 660, 660, 600, 64, 42, ShowOptions);
             var quit = Nav(current, "Quit Game", 660, 730, 600, 64, 42, ShowQuit);
@@ -165,40 +170,50 @@ namespace LuHanh.UI
         {
             Show("Profiles", true);
             Label("Heading", current, "Select Profile", 88, 95, 134, 860, 105, Ink);
+            Ornament("Profiles divider", current, divider, 95, 222, 700, 35);
             for (int i = 0; i < slots.Length; i++)
             {
                 int index = i;
                 int slot = i + 1;
                 slotStates[i] = SaveGame.ReadSlot(slot, out profiles[i]);
-                var state = slotStates[i];
-                var profile = profiles[i];
                 var cell = BoxButton(current, $"Profile {slot}", 95 + (i % 2) * 431, 266 + (i / 2) * 181,
                     413, 164, () => PickSlot(index), Panel);
                 slots[i] = cell;
-                string scene = profile?.checkpointScene;
-                if (string.IsNullOrEmpty(scene)) scene = levels.Get(0).sceneName;
-                string title = state switch
-                {
-                    SaveGame.SlotState.Ready => levels.Get(levels.IndexOf(scene))?.title ?? scene,
-                    SaveGame.SlotState.Unreadable => "Save Unavailable",
-                    _ => "New Game"
-                };
-                string detail = state switch
-                {
-                    SaveGame.SlotState.Ready => $"{profile.shards} Shards",
-                    SaveGame.SlotState.Unreadable => "Unable to read save",
-                    _ => "Empty slot"
-                };
                 Label("Slot number", cell.transform, $"Profile {slot}", 24, 23, 20, 362, 34, Muted);
-                Label("Slot title", cell.transform, title, 35, 23, 58, 365, 49, Ink, true);
-                Label("Slot detail", cell.transform, detail, 25, 23, 112, 362, 31, Muted);
+                slotTitles[i] = Label("Slot title", cell.transform, "", 35, 23, 58, 365, 49, Ink, true);
+                slotDetails[i] = Label("Slot detail", cell.transform, "", 25, 23, 112, 362, 31, Muted);
+                RefreshSlotText(i);
             }
             launch = Action(current, "Launch Profile", "", 95, 640, 180, LaunchProfile, Selected);
             launchLabel = launch.GetComponentInChildren<Text>();
             Action(current, "Back", "Back", 293, 640, 116, () => ShowMain());
-            profileNotice = Label("Profile notice", current, "", 24, 95, 724, 900, 36, Muted);
+            saveIndicator = Ornament("Save indicator", current, saveStrip, 95, 715, 48, 48);
+            saveIndicator.enabled = false;
+            profileNotice = Label("Profile notice", current, "", 24, 154, 721, 850, 36, Muted);
             PickSlot(selectedSlot);
             Select(slots[selectedSlot]);
+        }
+
+        void RefreshSlotText(int index)
+        {
+            var profile = profiles[index];
+            string scene = profile?.checkpointScene;
+            if (string.IsNullOrEmpty(scene)) scene = levels.Get(0).sceneName;
+            switch (slotStates[index])
+            {
+                case SaveGame.SlotState.Ready:
+                    slotTitles[index].text = levels.Get(levels.IndexOf(scene))?.title ?? scene;
+                    slotDetails[index].text = $"{profile.shards} Shards";
+                    break;
+                case SaveGame.SlotState.Unreadable:
+                    slotTitles[index].text = "Save Unavailable";
+                    slotDetails[index].text = "Unable to read save";
+                    break;
+                default:
+                    slotTitles[index].text = "New Game";
+                    slotDetails[index].text = "Empty slot";
+                    break;
+            }
         }
 
         void PickSlot(int index)
@@ -221,11 +236,57 @@ namespace LuHanh.UI
                 profileNotice.text = "The saved level is unavailable.";
                 return;
             }
+            if (state == SaveGame.SlotState.Empty)
+            {
+                StartCoroutine(CreateProfile(selectedSlot + 1, scene));
+                return;
+            }
             if (!SaveGame.TryOpenSlot(selectedSlot + 1, state))
             {
                 profileNotice.text = "Unable to open this profile.";
                 return;
             }
+            LoadProfileScene(scene);
+        }
+
+        IEnumerator CreateProfile(int slot, string scene)
+        {
+            loading = true;
+            var group = current.GetComponent<CanvasGroup>();
+            group.interactable = false;
+            profileNotice.text = "Creating profile…";
+            yield return null;
+
+            if (!SaveGame.TryOpenSlot(slot, SaveGame.SlotState.Empty))
+            {
+                profileNotice.text = "Unable to create this profile.";
+                group.interactable = true;
+                loading = false;
+                yield break;
+            }
+
+            slotStates[slot - 1] = SaveGame.SlotState.Ready;
+            profiles[slot - 1] = SaveGame.Data;
+            RefreshSlotText(slot - 1);
+            launchLabel.text = "Loading…";
+            profileNotice.text = "Profile saved.";
+            yield return PlaySaveAnimation();
+            LoadProfileScene(scene);
+        }
+
+        IEnumerator PlaySaveAnimation()
+        {
+            saveIndicator.enabled = true;
+            for (int frame = 0; frame < SaveFrames; frame++)
+            {
+                saveIndicator.uvRect = new UnityEngine.Rect((float)frame / SaveFrames, 0, 1f / SaveFrames, 1);
+                yield return new WaitForSecondsRealtime(SaveFrameTime);
+            }
+            saveIndicator.enabled = false;
+        }
+
+        void LoadProfileScene(string scene)
+        {
             loading = true;
             Cursor.visible = false;
             SceneManager.LoadSceneAsync(scene);
@@ -236,6 +297,8 @@ namespace LuHanh.UI
             Show("Options", true);
             options = current;
             Label("Heading", options, "Options", 88, 95, 134, 860, 105, Ink);
+            Ornament("Options divider", options, divider, 95, 222, 700, 35);
+            CornerFrame(options, 63, 251, 1250, 653, 84);
             for (int i = 0; i < categories.Length; i++)
             {
                 var next = (GameOptions.Category)i;
@@ -452,6 +515,7 @@ namespace LuHanh.UI
             var box = Block("Quit dialog", modal, 0, 0, 633, 318, Panel).rectTransform;
             box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
             box.anchoredPosition = Vector2.zero;
+            CornerFrame(box, 9, 9, 615, 300, 70);
             Label("Heading", box, "Quit Game?", 51, 40, 35, 545, 71, Ink);
             Label("Description", box, "Return to the desktop.", 32, 40, 111, 550, 49, Muted);
             Action(box, "Quit", "Quit", 40, 205, 130, Application.Quit, Selected);
@@ -473,6 +537,8 @@ namespace LuHanh.UI
             CancelCapture();
             dropdowns.Clear();
             navLabels.Clear();
+            if (pointerLeft) pointerLeft.transform.SetParent(transform, false);
+            if (pointerRight) pointerRight.transform.SetParent(transform, false);
             Retire(current);
             rows = null;
             current = Rect(name, layout, 0, 0, 1920, 1080);
@@ -491,7 +557,37 @@ namespace LuHanh.UI
             var label = Label("Label", button.transform, title, size, 0, 0, width, height, Ink);
             label.alignment = TextAnchor.MiddleCenter;
             navLabels[button.gameObject] = label;
+            var hover = button.gameObject.AddComponent<EventTrigger>();
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ => Select(button));
+            hover.triggers.Add(enter);
             return button;
+        }
+
+        void CornerFrame(Transform parent, float x, float y, float width, float height, float size)
+        {
+            float right = x + width - size;
+            float bottom = y + height - size;
+            Corner(parent, x, y, size, 0);
+            Corner(parent, x, bottom, size, 90);
+            Corner(parent, right, bottom, size, 180);
+            Corner(parent, right, y, size, 270);
+        }
+
+        void Corner(Transform parent, float x, float y, float size, float angle)
+        {
+            var rect = Ornament("Panel corner", parent, panelCorner, x, y, size, size).rectTransform;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition += new Vector2(size * 0.5f, -size * 0.5f);
+            rect.localRotation = Quaternion.Euler(0, 0, angle);
+        }
+
+        static RawImage Ornament(string name, Transform parent, Texture2D texture, float x, float y, float width, float height)
+        {
+            var image = Rect(name, parent, x, y, width, height).gameObject.AddComponent<RawImage>();
+            image.texture = texture;
+            image.raycastTarget = false;
+            return image;
         }
 
         Button Action(Transform parent, string name, string title, float x, float y, float width, Action click, Color? color = null)
