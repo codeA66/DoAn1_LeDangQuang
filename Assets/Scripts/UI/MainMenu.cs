@@ -28,6 +28,8 @@ namespace LuHanh.UI
         const float SaveFrameTime = 1f / 14f;
         const float FocusTime = 0.16f;
         const float PressTime = 0.10f;
+        const float BurstTime = 0.66f;
+        const int SparkCount = 46;
         const float ScreenOutTime = 0.20f;
         const float ScreenInTime = 0.30f;
         const float ModalInTime = 0.24f;
@@ -69,6 +71,8 @@ namespace LuHanh.UI
         readonly System.Collections.Generic.List<Dropdown> dropdowns = new();
         readonly RawImage[] motes = new RawImage[16];
         RawImage fog, shade;
+        RectTransform burstLayer;
+        readonly System.Collections.Generic.Queue<RawImage[]> availableBursts = new();
         Texture2D softLight, shadeMask, taperedRule;
         RectTransform layout, current, options, rows, modal, modalBox, backdropLayer;
         CanvasGroup screenGroup, modalGroup;
@@ -142,6 +146,9 @@ namespace LuHanh.UI
             layout = Rect("Menu Layout", transform, 0, 0, 1920, 1080);
             layout.pivot = layout.anchorMin = layout.anchorMax = new Vector2(0.5f, 0.5f);
             layout.anchoredPosition = Vector2.zero;
+            burstLayer = Rect("Button effects", transform, 0, 0, 0, 0);
+            burstLayer.pivot = Vector2.one * 0.5f;
+            Stretch(burstLayer);
             blackout = Block("Scene blackout", transform, 0, 0, 1920, 1080, Color.white);
             Stretch(blackout.rectTransform);
             SetBlackout(1f);
@@ -204,10 +211,7 @@ namespace LuHanh.UI
                 if (pointerLeft && pointerLeft.transform.parent != pointerLayer) ResetPointers();
                 if (!pointerLeft) pointerLeft = MakePointer("Pointer left", pointerLayer, leftPointerArt);
                 if (!pointerRight) pointerRight = MakePointer("Pointer right", pointerLayer, rightPointerArt);
-                var labelRect = label.rectTransform;
-                float halfWidth = Mathf.Min(label.preferredWidth, labelRect.rect.width) * 0.5f;
-                float centerX = label.alignment == TextAnchor.MiddleCenter ? labelRect.rect.center.x : labelRect.rect.xMin + halfWidth;
-                Vector2 center = pointerLayer.InverseTransformPoint(labelRect.TransformPoint(new Vector2(centerX, labelRect.rect.center.y)));
+                Vector2 center = pointerLayer.InverseTransformPoint(LabelCenter(label, out float halfWidth));
                 float half = halfWidth + PointerWidth * 0.5f + PointerGap;
                 Vector2 leftGoal = center + Vector2.left * half;
                 Vector2 rightGoal = center + Vector2.right * half;
@@ -789,17 +793,78 @@ namespace LuHanh.UI
             SetAnimating(false);
         }
 
+        static Vector3 LabelCenter(Text label, out float halfWidth)
+        {
+            var rect = label.rectTransform;
+            halfWidth = Mathf.Min(label.preferredWidth, rect.rect.width) * 0.5f;
+            var center = rect.rect.center;
+            if (label.alignment != TextAnchor.MiddleCenter) center.x = rect.rect.xMin + halfWidth;
+            return rect.TransformPoint(center);
+        }
+
+        RawImage[] CreateBurst()
+        {
+            var images = new RawImage[SparkCount + 1];
+            for (int i = 0; i < images.Length; i++)
+            {
+                var image = Ornament(i == 0 ? "Button flash" : "Button spark", burstLayer, softLight, 0, 0, 0, 0);
+                var rect = image.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f;
+                images[i] = image;
+            }
+            return images;
+        }
+
+        // Keep the burst above both screens while the outgoing button fades away.
+        IEnumerator PlayBurst(Text label)
+        {
+            Vector2 origin = burstLayer.InverseTransformPoint(LabelCenter(label, out float halfWidth));
+            float radius = Mathf.Clamp(halfWidth * 1.44f, 90f, 195f);
+            var images = availableBursts.Count > 0 ? availableBursts.Dequeue() : CreateBurst();
+            foreach (var image in images) image.enabled = true;
+            var flash = images[0];
+            flash.rectTransform.anchoredPosition = origin;
+            flash.rectTransform.sizeDelta = new Vector2(3f, 1.3f) * radius;
+            var rays = new Vector2[SparkCount];
+            for (int i = 0; i < SparkCount; i++)
+            {
+                float angle = i * 2.4f;
+                float distance = radius * (0.4f + 1.25f * Mathf.Repeat(i * 0.732f, 1f));
+                rays[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * 0.72f) * distance;
+                images[i + 1].rectTransform.localRotation = Quaternion.Euler(0, 0,
+                    Mathf.Atan2(rays[i].y, rays[i].x) * Mathf.Rad2Deg);
+            }
+            yield return Animate(BurstTime, t =>
+            {
+                float remaining = 1f - t;
+                float decay = remaining * remaining * remaining;
+                flash.color = Fade(Ink, 0.72f * decay * remaining * remaining);
+                var tint = Fade(Ink, Mathf.Pow(remaining, 1.65f));
+                for (int i = 0; i < SparkCount; i++)
+                {
+                    var spark = images[i + 1];
+                    spark.color = tint;
+                    spark.rectTransform.anchoredPosition = origin + rays[i] * (1.08f - decay)
+                        + Vector2.down * (37.5f * t * t);
+                    spark.rectTransform.sizeDelta = new Vector2(6f + rays[i].magnitude * 0.39f * decay, 3f + i % 5);
+                }
+            });
+            foreach (var image in images) image.enabled = false;
+            availableBursts.Enqueue(images);
+        }
+
         IEnumerator Press(Button button, Action click)
         {
             if (InputLocked || !button.IsInteractable()) yield break;
             SetAnimating(true);
             pressedButton = button;
+            if (navLabels.TryGetValue(button.gameObject, out var label)) StartCoroutine(PlayBurst(label));
             var labels = button.GetComponentsInChildren<Text>();
             var colors = Array.ConvertAll(labels, label => label.color);
             yield return Animate(PressTime, t =>
             {
                 float pulse = Mathf.Sin(t * Mathf.PI);
-                button.transform.localScale = Vector3.one * (1f - 0.025f * pulse);
+                button.transform.localScale = Vector3.one * (1f - 0.06f * pulse);
                 for (int i = 0; i < labels.Length; i++)
                 {
                     Color bright = Color.Lerp(colors[i], Ink, pulse);
