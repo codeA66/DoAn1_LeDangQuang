@@ -71,6 +71,33 @@ namespace LuHanh.Level
             instance.StartCoroutine(instance.Run(sceneName, code, title, irisWorld, arrival));
         }
 
+        // MainMenu đã phủ đen trước khi gọi. Duy trì màn đen cho tới lúc scene mới tự mở intro.
+        public static void LoadFromMenu(string sceneName, LevelList style)
+        {
+            if (!instance) Create(style);
+            instance.StartCoroutine(instance.RunFromMenu(sceneName));
+        }
+
+        IEnumerator RunFromMenu(string sceneName)
+        {
+            StopCard();
+            var cover = MakeImage("Menu blackout", transform, Color.black);
+            Stretch(cover.rectTransform);
+            cover.rectTransform.SetAsFirstSibling();
+
+            Time.timeScale = 1f;
+            yield return SceneManager.LoadSceneAsync(sceneName);
+            // LevelIntro.Start có thể bật iris trên màn đen trong frame đầu của scene mới.
+            yield return null;
+            const float revealTime = 0.35f;
+            for (float elapsed = 0f; !busy && elapsed < revealTime; elapsed += Time.unscaledDeltaTime)
+            {
+                cover.color = new Color(0f, 0f, 0f, 1f - Mathf.SmoothStep(0f, 1f, elapsed / revealTime));
+                yield return null;
+            }
+            Destroy(cover.gameObject);
+        }
+
         /// <summary>
         /// Mo dau man khi vao thang (khong qua cong): man hinh toi -> the ten man -> mo vong tron tu cho
         /// nhan vat, cong den mo ra va nhan vat bat ra. Bo qua neu dang chuyen man (da co hieu ung roi).

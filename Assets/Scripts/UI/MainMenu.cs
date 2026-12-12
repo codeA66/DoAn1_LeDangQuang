@@ -6,7 +6,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace LuHanh.UI
@@ -28,6 +27,16 @@ namespace LuHanh.UI
 
         const int SaveFrames = 8;
         const float SaveFrameTime = 1f / 14f;
+        const float FocusTime = 0.16f;
+        const float PressTime = 0.10f;
+        const float ScreenOutTime = 0.20f;
+        const float ScreenInTime = 0.30f;
+        const float ModalInTime = 0.24f;
+        const float ModalOutTime = 0.18f;
+        const float IntroTime = 0.86f;
+        const float ExitTime = 0.45f;
+        const float ScreenSlide = 14f;
+        const float ShadeOpacity = 0.65f;
 
         // Kieu Hollow Knight (do tu video): don sac trang nga tren den, khong hop sang mau.
         static readonly Color Ink = Hex("#F2EEE4");
@@ -53,8 +62,11 @@ namespace LuHanh.UI
         readonly Text[] slotDetails = new Text[SaveGame.SlotCount];
         readonly Button[] categories = new Button[CategoryNames.Length];
         readonly System.Collections.Generic.List<Dropdown> dropdowns = new();
-        RectTransform layout, current, options, rows, modal;
-        Image shade;
+        readonly Image[] motes = new Image[10];
+        RectTransform layout, current, options, rows, modal, modalBox, backdropLayer;
+        CanvasGroup screenGroup, modalGroup;
+        GraphicRaycaster raycaster;
+        Image shade, blackout;
         EventSystem eventSystem;
         Text profileNotice, optionNotice, launchLabel, categoryTitle, captureLabel;
         Button launch, mainFocus;
@@ -62,6 +74,11 @@ namespace LuHanh.UI
         GameOptions.Category category = GameOptions.Category.Audio;
         int selectedSlot;
         bool loading;
+        bool animating;
+        bool introPlaying;
+        float shadeTarget;
+        float atmosphereTime;
+        bool InputLocked => animating || loading;
 
         void Awake()
         {
@@ -75,59 +92,127 @@ namespace LuHanh.UI
 
             UIBuild.SetupOverlay(gameObject, 0);
             GetComponent<CanvasScaler>().screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            gameObject.AddComponent<GraphicRaycaster>();
-            var art = Rect("Backdrop", transform, 0, 0, 1920, 1080).gameObject.AddComponent<RawImage>();
+            raycaster = gameObject.AddComponent<GraphicRaycaster>();
+            backdropLayer = Rect("Backdrop layer", transform, 0, 0, 0, 0);
+            Stretch(backdropLayer);
+            backdropLayer.offsetMin = new Vector2(-8f, -8f);
+            backdropLayer.offsetMax = new Vector2(8f, 8f);
+            var art = Rect("Backdrop", backdropLayer, 0, 0, 1920, 1080).gameObject.AddComponent<RawImage>();
             art.texture = backdrop;
             art.raycastTarget = false;
             var fitter = art.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fitter.aspectRatio = (float)backdrop.width / backdrop.height;
-            shade = Block("Submenu shade", transform, 0, 0, 1920, 1080, new Color(0.056f, 0.043f, 0.087f, 0.65f));
+            for (int i = 0; i < motes.Length; i++)
+            {
+                float size = 2f + i % 3;
+                var mote = Block("Dust mote", transform, 0, 0, size, size, Color.white);
+                mote.rectTransform.anchoredPosition = Vector2.zero;
+                motes[i] = mote;
+            }
+            shade = Block("Submenu shade", transform, 0, 0, 1920, 1080, Color.white);
             Stretch(shade.rectTransform);
+            SetShade(0f);
             layout = Rect("Menu Layout", transform, 0, 0, 1920, 1080);
             layout.pivot = layout.anchorMin = layout.anchorMax = new Vector2(0.5f, 0.5f);
             layout.anchoredPosition = Vector2.zero;
-            ShowMain();
+            blackout = Block("Scene blackout", transform, 0, 0, 1920, 1080, Color.white);
+            Stretch(blackout.rectTransform);
+            SetBlackout(1f);
+            ShowMain(intro: true);
         }
 
         readonly System.Collections.Generic.Dictionary<GameObject, Text> navLabels = new();
         RawImage pointerLeft, pointerRight, saveIndicator;
+        GameObject pointerTarget;
+        Button pressedButton;
+        Vector2 leftOrigin, rightOrigin, leftPosition, rightPosition;
+        float pointerProgress, pointerOpacity;
 
         void UpdatePointers()
         {
             var selected = eventSystem.currentSelectedGameObject;
-            Text label = null;
-            bool show = !loading && !modal && selected && navLabels.TryGetValue(selected, out label) && label;
-            if (!pointerLeft) pointerLeft = MakePointer("Pointer left", leftPointerArt);
-            if (!pointerRight) pointerRight = MakePointer("Pointer right", rightPointerArt);
-            pointerLeft.enabled = pointerRight.enabled = show;
+            bool focusVisible = !loading && !modal;
+            float dt = Time.unscaledDeltaTime;
+            // Move through the original ivory palette over the same interval as the pointers.
+            float colorStep = Vector4.Distance(Ink, Muted) / FocusTime * dt;
             foreach (var pair in navLabels)
-                if (pair.Value) pair.Value.color = show && pair.Key == selected ? Ink : Muted;
-            if (!show) return;
-            float half = label.preferredWidth * 0.5f + pointerLeft.rectTransform.rect.width * 0.5f + 13f;
-            var anchor = (RectTransform)selected.transform;
-            PositionPointer(pointerLeft.rectTransform, anchor, -half);
-            PositionPointer(pointerRight.rectTransform, anchor, half);
+            {
+                if (pressedButton && pressedButton.gameObject == pair.Key) continue;
+                Color goal = focusVisible && pair.Key == selected ? Ink : Muted;
+                pair.Value.color = Vector4.MoveTowards(pair.Value.color, goal, colorStep);
+            }
+
+            Text label = null;
+            bool show = focusVisible && !introPlaying && selected && navLabels.TryGetValue(selected, out label);
+            if (show)
+            {
+                if (!pointerLeft) pointerLeft = MakePointer("Pointer left", leftPointerArt);
+                if (!pointerRight) pointerRight = MakePointer("Pointer right", rightPointerArt);
+                var item = (RectTransform)selected.transform;
+                Vector2 center = current.InverseTransformPoint(item.TransformPoint(item.rect.center));
+                float half = label.preferredWidth * 0.5f + 28f + 13f;
+                Vector2 leftGoal = center + Vector2.left * half;
+                Vector2 rightGoal = center + Vector2.right * half;
+                if (pointerTarget != selected)
+                {
+                    pointerTarget = selected;
+                    pointerProgress = 0f;
+                    leftOrigin = pointerOpacity > 0f ? leftPosition : leftGoal + Vector2.left * 6f;
+                    rightOrigin = pointerOpacity > 0f ? rightPosition : rightGoal + Vector2.right * 6f;
+                }
+                pointerProgress = Mathf.MoveTowards(pointerProgress, 1f, dt / FocusTime);
+                leftPosition = Vector2.Lerp(leftOrigin, leftGoal, EaseOut(pointerProgress));
+                rightPosition = Vector2.Lerp(rightOrigin, rightGoal, EaseOut(pointerProgress));
+            }
+            else pointerTarget = null;
+
+            if (!pointerLeft) return;
+            pointerOpacity = Mathf.MoveTowards(pointerOpacity, show ? 1f : 0f, dt / FocusTime);
+            float breath = Mathf.Sin(atmosphereTime * 2.1f) * 2.5f * pointerProgress;
+            float alpha = EaseOut(pointerOpacity) * (1f - 0.18f * Mathf.Sin(pointerProgress * Mathf.PI));
+            SetPointer(pointerLeft, leftPosition + Vector2.left * breath, alpha);
+            SetPointer(pointerRight, rightPosition + Vector2.right * breath, alpha);
         }
 
         RawImage MakePointer(string name, Texture2D art)
         {
-            var img = Ornament(name, transform, art, 0, 0, 56, 42);
-            img.rectTransform.anchorMin = img.rectTransform.anchorMax = img.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            var img = Ornament(name, current, art, 0, 0, 56, 42);
+            img.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             return img;
         }
 
-        static void PositionPointer(RectTransform pointer, RectTransform item, float x)
+        static void SetPointer(RawImage pointer, Vector2 position, float alpha)
         {
-            if (pointer.parent != item) pointer.SetParent(item, false);
-            pointer.anchoredPosition = new Vector2(x, 0);
+            pointer.rectTransform.anchoredPosition = position;
+            pointer.color = new Color(1f, 1f, 1f, alpha);
         }
 
-        void LateUpdate() => UpdatePointers();
+        void LateUpdate()
+        {
+            AnimateAtmosphere();
+            UpdatePointers();
+        }
+
+        void AnimateAtmosphere()
+        {
+            atmosphereTime += Time.unscaledDeltaTime;
+            backdropLayer.anchoredPosition = new Vector2(
+                5f * Mathf.Sin(atmosphereTime * 0.32f), 3f * Mathf.Sin(atmosphereTime * 0.24f));
+            for (int i = 0; i < motes.Length; i++)
+            {
+                float height = Mathf.Repeat(i * 0.381f + atmosphereTime * (0.022f + i % 3 * 0.004f), 1f);
+                float x = 0.12f + 0.75f * Mathf.Repeat(i * 0.618f, 1f) + 0.018f * Mathf.Sin(i + atmosphereTime * 0.46f);
+                var mote = motes[i];
+                mote.rectTransform.anchorMin = mote.rectTransform.anchorMax = new Vector2(x, height);
+                float alpha = Mathf.Sin(height * Mathf.PI) * (0.07f + i % 3 * 0.03f);
+                mote.color = new Color(Ink.r, Ink.g, Ink.b, alpha);
+            }
+        }
 
         void Update()
         {
-            if (loading) return;
+            if (InputLocked) return;
             var keyboard = Keyboard.current;
             bool escape = keyboard?.escapeKey.wasPressedThisFrame == true;
             if (captureLabel)
@@ -151,19 +236,21 @@ namespace LuHanh.UI
             if (!escape && Gamepad.current?.buttonEast.wasPressedThisFrame != true) return;
             if (dropdowns.Exists(dropdown => dropdown && dropdown.transform.Find("Dropdown List"))) return;
             if (modal) CloseQuit();
-            else if (current.name != "Main") ShowMain();
+            else if (current.name != "Main") Navigate(() => ShowMain(current == options ? 1 : 0));
         }
 
-        void ShowMain(int focus = 0)
+        void ShowMain(int focus = 0, bool intro = false)
         {
             Show("Main", false);
-            Ornament("Logo frame", current, logoFrame, 360, 104, 1200, 420);
-            var title = Label("Title", current, "Shadow Knight", 128, 260, 205, 1400, 170, Ink);
+            var logo = Rect("Title art", current, 0, 0, 1920, 1080);
+            Ornament("Logo frame", logo, logoFrame, 360, 104, 1200, 420);
+            var title = Label("Title", logo, "Shadow Knight", 128, 260, 205, 1400, 170, Ink);
             title.alignment = TextAnchor.MiddleCenter;
-            var start = Nav(current, "Start Game", 660, 590, 600, 64, 42, ShowProfiles);
-            var settings = Nav(current, "Options", 660, 660, 600, 64, 42, ShowOptions);
+            var start = Nav(current, "Start Game", 660, 590, 600, 64, 42, () => Navigate(ShowProfiles));
+            var settings = Nav(current, "Options", 660, 660, 600, 64, 42, () => Navigate(ShowOptions));
             var quit = Nav(current, "Quit Game", 660, 730, 600, 64, 42, ShowQuit);
             Select(focus == 1 ? settings : focus == 2 ? quit : start);
+            if (intro) StartCoroutine(PlayIntro(logo, start, settings, quit));
         }
 
         void ShowProfiles()
@@ -186,7 +273,7 @@ namespace LuHanh.UI
             }
             launch = Action(current, "Launch Profile", "", 95, 640, 180, LaunchProfile, Selected);
             launchLabel = launch.GetComponentInChildren<Text>();
-            Action(current, "Back", "Back", 293, 640, 116, () => ShowMain());
+            Action(current, "Back", "Back", 293, 640, 116, () => Navigate(() => ShowMain()));
             saveIndicator = Ornament("Save indicator", current, saveStrip, 95, 715, 48, 48);
             saveIndicator.enabled = false;
             profileNotice = Label("Profile notice", current, "", 24, 154, 721, 850, 36, Muted);
@@ -252,16 +339,15 @@ namespace LuHanh.UI
         IEnumerator CreateProfile(int slot, string scene)
         {
             loading = true;
-            var group = current.GetComponent<CanvasGroup>();
-            group.interactable = false;
+            RefreshInput();
             profileNotice.text = "Creating profile…";
             yield return null;
 
             if (!SaveGame.TryOpenSlot(slot, SaveGame.SlotState.Empty))
             {
                 profileNotice.text = "Unable to create this profile.";
-                group.interactable = true;
                 loading = false;
+                RefreshInput();
                 yield break;
             }
 
@@ -288,8 +374,16 @@ namespace LuHanh.UI
         void LoadProfileScene(string scene)
         {
             loading = true;
+            RefreshInput();
             Cursor.visible = false;
-            SceneManager.LoadSceneAsync(scene);
+            StartCoroutine(FadeIntoLevel(scene));
+        }
+
+        IEnumerator FadeIntoLevel(string scene)
+        {
+            yield return Animate(ExitTime, t => SetBlackout(Mathf.SmoothStep(0f, 1f, t)));
+            yield return null;
+            SceneTransition.LoadFromMenu(scene, levels);
         }
 
         void ShowOptions()
@@ -313,7 +407,7 @@ namespace LuHanh.UI
                 ShowCategory(category);
                 optionNotice.text = "Defaults restored.";
             });
-            Action(options, "Back", "Back", 669, 755, 115, () => ShowMain(1));
+            Action(options, "Back", "Back", 669, 755, 115, () => Navigate(() => ShowMain(1)));
             optionNotice = Label("Options notice", options, "", 24, 419, 831, 880, 38, Muted);
             ShowCategory(category);
             Select(categories[(int)category]);
@@ -367,14 +461,14 @@ namespace LuHanh.UI
         {
             var row = Row(index, label);
             bool enabled = GameOptions.Get(key, 1) == 1;
-            var toggle = ActionControl(row, label, enabled ? "On" : "Off", 707, 10, 136, () => { });
-            var caption = toggle.GetComponentInChildren<Text>();
-            toggle.onClick.AddListener(() =>
+            Text caption = null;
+            var toggle = ActionControl(row, label, enabled ? "On" : "Off", 707, 10, 136, () =>
             {
                 enabled = !enabled;
                 GameOptions.Set(key, enabled ? 1 : 0);
                 caption.text = enabled ? "On" : "Off";
             });
+            caption = toggle.GetComponentInChildren<Text>();
         }
 
         void SliderRow(int index, string label, string key, int fallback)
@@ -512,24 +606,153 @@ namespace LuHanh.UI
             scrim.raycastTarget = true;
             modal = scrim.rectTransform;
             Stretch(modal);
-            var box = Block("Quit dialog", modal, 0, 0, 633, 318, Panel).rectTransform;
+            modalGroup = modal.gameObject.AddComponent<CanvasGroup>();
+            modalGroup.alpha = 0f;
+            modalBox = Block("Quit dialog", modal, 0, 0, 633, 318, Panel).rectTransform;
+            var box = modalBox;
             box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
             box.anchoredPosition = Vector2.zero;
+            box.localScale = Vector3.one * 0.96f;
             CornerFrame(box, 9, 9, 615, 300, 70);
             Label("Heading", box, "Quit Game?", 51, 40, 35, 545, 71, Ink);
             Label("Description", box, "Return to the desktop.", 32, 40, 111, 550, 49, Muted);
             Action(box, "Quit", "Quit", 40, 205, 130, Application.Quit, Selected);
             Select(Action(box, "Back", "Back", 187, 205, 130, CloseQuit));
+            StartCoroutine(AnimateQuit(true));
         }
 
-        void CloseQuit()
+        void CloseQuit() => StartCoroutine(AnimateQuit(false));
+
+        IEnumerator AnimateQuit(bool opening)
         {
-            Retire(modal);
-            modal = null;
-            var group = current.GetComponent<CanvasGroup>();
-            group.interactable = true;
-            group.blocksRaycasts = true;
-            Select(mainFocus);
+            SetAnimating(true);
+            yield return Animate(opening ? ModalInTime : ModalOutTime, t =>
+            {
+                float amount = opening ? EaseOut(t) : 1f - Mathf.SmoothStep(0f, 1f, t);
+                modalGroup.alpha = amount;
+                modalBox.localScale = Vector3.one * Mathf.Lerp(0.96f, 1f, amount);
+            });
+            if (!opening)
+            {
+                Retire(modal);
+                modal = null;
+                screenGroup.interactable = true;
+                screenGroup.blocksRaycasts = true;
+                Select(mainFocus);
+            }
+            SetAnimating(false);
+        }
+
+        void Navigate(Action show) => StartCoroutine(TransitionTo(show));
+
+        IEnumerator TransitionTo(Action show)
+        {
+            SetAnimating(true);
+            float initialShade = shade.color.a;
+            yield return Animate(ScreenOutTime, t =>
+            {
+                float amount = Mathf.SmoothStep(0f, 1f, t);
+                screenGroup.alpha = 1f - amount;
+                current.anchoredPosition = Vector2.up * (ScreenSlide * amount);
+            });
+            show();
+            screenGroup.alpha = 0f;
+            current.anchoredPosition = Vector2.down * ScreenSlide;
+            yield return Animate(ScreenInTime, t =>
+            {
+                float amount = EaseOut(t);
+                screenGroup.alpha = amount;
+                current.anchoredPosition = Vector2.down * (ScreenSlide * (1f - amount));
+                SetShade(Mathf.Lerp(initialShade, shadeTarget, amount));
+            });
+            SetAnimating(false);
+        }
+
+        IEnumerator PlayIntro(RectTransform logo, params Button[] entries)
+        {
+            SetAnimating(true);
+            introPlaying = true;
+            var logoGroup = logo.gameObject.AddComponent<CanvasGroup>();
+            logoGroup.alpha = 0f;
+            var entryGroups = new CanvasGroup[entries.Length];
+            for (int i = 0; i < entries.Length; i++)
+            {
+                entryGroups[i] = entries[i].gameObject.AddComponent<CanvasGroup>();
+                entryGroups[i].alpha = 0f;
+            }
+            yield return Animate(IntroTime, progress =>
+            {
+                float time = progress * IntroTime;
+                SetBlackout(1f - Mathf.SmoothStep(0f, 1f, time / 0.5f));
+                logoGroup.alpha = EaseOut(Mathf.InverseLerp(0.08f, 0.50f, time));
+                for (int i = 0; i < entryGroups.Length; i++)
+                {
+                    float start = 0.38f + i * 0.12f;
+                    entryGroups[i].alpha = EaseOut(Mathf.InverseLerp(start, start + 0.22f, time));
+                }
+            });
+            introPlaying = false;
+            SetAnimating(false);
+        }
+
+        IEnumerator Press(Button button, Action click)
+        {
+            if (InputLocked || !button.IsInteractable()) yield break;
+            SetAnimating(true);
+            pressedButton = button;
+            var labels = button.GetComponentsInChildren<Text>();
+            var colors = Array.ConvertAll(labels, label => label.color);
+            yield return Animate(PressTime, t =>
+            {
+                float pulse = Mathf.Sin(t * Mathf.PI);
+                button.transform.localScale = Vector3.one * (1f - 0.025f * pulse);
+                for (int i = 0; i < labels.Length; i++)
+                {
+                    Color bright = Color.Lerp(colors[i], Ink, pulse);
+                    bright.a *= 1f - 0.12f * pulse;
+                    labels[i].color = bright;
+                }
+            });
+            button.transform.localScale = Vector3.one;
+            for (int i = 0; i < labels.Length; i++) labels[i].color = colors[i];
+            pressedButton = null;
+            animating = false;
+            click();
+            RefreshInput();
+        }
+
+        static IEnumerator Animate(float duration, Action<float> apply)
+        {
+            apply(0f);
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+                apply(Mathf.Clamp01(elapsed / duration));
+            }
+        }
+
+        static float EaseOut(float t) => 1f - (1f - t) * (1f - t);
+
+        void SetAnimating(bool value)
+        {
+            animating = value;
+            RefreshInput();
+        }
+
+        void RefreshInput()
+        {
+            raycaster.enabled = !InputLocked;
+            eventSystem.sendNavigationEvents = !InputLocked;
+        }
+
+        void SetShade(float alpha) => shade.color = new Color(0.056f, 0.043f, 0.087f, alpha);
+
+        void SetBlackout(float alpha)
+        {
+            blackout.color = new Color(0f, 0f, 0f, alpha);
+            blackout.enabled = alpha > 0f;
         }
 
         void Show(string name, bool dim)
@@ -537,13 +760,14 @@ namespace LuHanh.UI
             CancelCapture();
             dropdowns.Clear();
             navLabels.Clear();
-            if (pointerLeft) pointerLeft.transform.SetParent(transform, false);
-            if (pointerRight) pointerRight.transform.SetParent(transform, false);
             Retire(current);
+            pointerLeft = pointerRight = null;
+            pointerTarget = null;
+            pointerOpacity = 0f;
             rows = null;
             current = Rect(name, layout, 0, 0, 1920, 1080);
-            current.gameObject.AddComponent<CanvasGroup>();
-            shade.enabled = dim;
+            screenGroup = current.gameObject.AddComponent<CanvasGroup>();
+            shadeTarget = dim ? ShadeOpacity : 0f;
             Cursor.visible = true;
         }
 
@@ -554,12 +778,15 @@ namespace LuHanh.UI
             var colors = button.colors;
             colors.highlightedColor = colors.selectedColor = colors.pressedColor = Clear;
             button.colors = colors;
-            var label = Label("Label", button.transform, title, size, 0, 0, width, height, Ink);
+            var label = Label("Label", button.transform, title, size, 0, 0, width, height, Muted);
             label.alignment = TextAnchor.MiddleCenter;
             navLabels[button.gameObject] = label;
             var hover = button.gameObject.AddComponent<EventTrigger>();
             var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-            enter.callback.AddListener(_ => Select(button));
+            enter.callback.AddListener(_ =>
+            {
+                if (!InputLocked && button.IsInteractable()) Select(button);
+            });
             hover.triggers.Add(enter);
             return button;
         }
@@ -604,14 +831,14 @@ namespace LuHanh.UI
             return button;
         }
 
-        static Button BoxButton(Transform parent, string name, float x, float y, float width, float height, Action click, Color color)
+        Button BoxButton(Transform parent, string name, float x, float y, float width, float height, Action click, Color color)
         {
             var image = Block(name, parent, x, y, width, height, color);
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             SetButtonBackground(button, color);
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() => StartCoroutine(Press(button, click)));
             return button;
         }
 
