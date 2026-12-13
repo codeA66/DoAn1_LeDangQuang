@@ -2,9 +2,40 @@ using UnityEngine;
 
 namespace LuHanh.Effects
 {
+    // Viền theo đúng khung, hướng và trạng thái nhấp nháy sau Animator.
+    internal struct OutlineState
+    {
+        Sprite sprite;
+        bool visible, flipX, flipY, initialized;
+
+        public bool Capture(SpriteRenderer source)
+        {
+            var nextSprite = source.sprite;
+            bool nextVisible = source.enabled;
+            bool nextX = source.flipX;
+            bool nextY = source.flipY;
+            if (initialized && ReferenceEquals(sprite, nextSprite) && visible == nextVisible &&
+                flipX == nextX && flipY == nextY) return false;
+
+            sprite = nextSprite;
+            visible = nextVisible;
+            flipX = nextX;
+            flipY = nextY;
+            initialized = true;
+            return true;
+        }
+
+        public void Apply(SpriteRenderer target)
+        {
+            target.enabled = visible;
+            target.sprite = sprite;
+            target.flipX = flipX;
+            target.flipY = flipY;
+        }
+    }
+
     /// <summary>
-    /// Lop vien sau sprite chinh (object con, material LuHanh/SpriteOutline): moi frame chep sprite + lat hinh
-    /// cua SpriteRenderer goc de vien chay theo animation. Dung cho quai de tach khoi nen toi.
+    /// Đồng bộ viền quái khi sprite, hướng lật hoặc trạng thái hiển thị thay đổi.
     /// </summary>
     [RequireComponent(typeof(SpriteRenderer))]
     public class SpriteOutline : MonoBehaviour
@@ -13,6 +44,9 @@ namespace LuHanh.Effects
         [SerializeField] SpriteRenderer source;
 
         SpriteRenderer outline;
+        OutlineState state;
+
+        void OnEnable() => state = default;
 
         void Awake()
         {
@@ -22,11 +56,7 @@ namespace LuHanh.Effects
 
         void LateUpdate()
         {
-            if (!source) return;
-            outline.enabled = source.enabled;
-            outline.sprite = source.sprite;
-            outline.flipX = source.flipX;
-            outline.flipY = source.flipY;
+            if (source && state.Capture(source)) state.Apply(outline);
         }
     }
 }

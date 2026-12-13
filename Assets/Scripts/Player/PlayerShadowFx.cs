@@ -132,7 +132,7 @@ namespace LuHanh.Player
             if (glowLight)
             {
                 float target = shadow.IsActive ? activeLight : 0f;
-                target = Mathf.Max(target, hold * glowLightMax, flashAfterBegin * glowLightMax);
+                target = Mathf.Max(Mathf.Max(target, hold * glowLightMax), flashAfterBegin * glowLightMax);
                 glowLight.enabled = target > 0.01f;
                 glowLight.intensity = target;
             }

@@ -42,6 +42,8 @@ namespace LuHanh.Player
         PlayerMovementFx movementFx;
         PlayerActionAnimation actionAnimation;
         Rigidbody2D body;
+        Collider2D bodyCollider;
+        int groundMask;
 
         static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
         MaterialPropertyBlock flashBlock;
@@ -69,6 +71,8 @@ namespace LuHanh.Player
             movementFx = GetComponent<PlayerMovementFx>();
             actionAnimation = GetComponent<PlayerActionAnimation>();
             body = GetComponent<Rigidbody2D>();
+            bodyCollider = GetComponent<Collider2D>();
+            groundMask = LayerMask.GetMask("Ground");
             flashBlock = new MaterialPropertyBlock();
             if (hurtFlash) hurtFlash.enabled = false;
 
@@ -256,18 +260,14 @@ namespace LuHanh.Player
         [Tooltip("Cho an toan phai co dat ca hai ben chan, du them bao nhieu (unit) tinh tu mep than.")]
         [SerializeField] float safeEdgeMargin = 0.25f;
 
-        readonly RaycastHit2D[] safeHits = new RaycastHit2D[4];
-
         /// <summary>Ca hai ben chan (mo rong safeEdgeMargin) deu cham dat dung yen (khong phai thang may, Dripfang...).</summary>
         bool OnSolidGround()
         {
             if (CrystalCrusher.CoversLanding(transform.position)) return false;
-            var col = GetComponent<Collider2D>();
-            if (!col) return true;
-            var b = col.bounds;
-            int mask = LayerMask.GetMask("Ground");
-            return SolidBelow(new Vector2(b.min.x - safeEdgeMargin, b.min.y + 0.1f), mask)
-                && SolidBelow(new Vector2(b.max.x + safeEdgeMargin, b.min.y + 0.1f), mask);
+            if (!bodyCollider && !TryGetComponent(out bodyCollider)) return true;
+            var b = bodyCollider.bounds;
+            return SolidBelow(new Vector2(b.min.x - safeEdgeMargin, b.min.y + 0.1f), groundMask)
+                && SolidBelow(new Vector2(b.max.x + safeEdgeMargin, b.min.y + 0.1f), groundMask);
         }
 
         bool SolidBelow(Vector2 origin, int mask)

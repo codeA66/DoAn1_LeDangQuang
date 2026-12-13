@@ -6,7 +6,7 @@ namespace LuHanh.Effects
     /// Vien sang mong quanh sprite (rim light) de nhan vat toi mau van tach khoi nen toi.
     /// Cach lam: 8 ban sao cua sprite to mot mau phang (shader LuHanh/SpriteFlash), lech ra
     /// 8 huong mot khoang nho va nam SAU sprite goc -> chi lo phan mep. Ban sao duoc tao
-    /// mot lan trong Awake; LateUpdate chep khung hinh hien tai (sau Animator).
+    /// mot lan trong Awake; LateUpdate dong bo ca 8 lop khi hinh goc thay doi (sau Animator).
     /// </summary>
     // Chay sau PlayerActionAnimation (100) de chep dung khung vua dat, tranh vien tre 1 frame.
     [DefaultExecutionOrder(200)]
@@ -21,6 +21,9 @@ namespace LuHanh.Effects
 
         SpriteRenderer source;
         SpriteRenderer[] copies;
+        OutlineState state;
+
+        void OnEnable() => state = default;
 
         void Awake()
         {
@@ -46,16 +49,9 @@ namespace LuHanh.Effects
 
         void LateUpdate()
         {
-            if (copies == null) return;
-            bool visible = source.enabled;   // nhap nhay bat tu thi vien tat theo
+            if (copies == null || !state.Capture(source)) return;
             for (int i = 0; i < copies.Length; i++)
-            {
-                var r = copies[i];
-                r.enabled = visible;
-                r.sprite = source.sprite;
-                r.flipX = source.flipX;
-                r.flipY = source.flipY;
-            }
+                state.Apply(copies[i]);
         }
     }
 }

@@ -62,8 +62,11 @@ namespace LuHanh.Enemies
             if (IsGrounded())
             {
                 float offset = body.position.x - StartPosition.x;
-                if (offset * FacingSign >= patrolRadius || IsBlocked(FacingSign)) Face(-FacingSign);
-                if (IsBlocked(FacingSign)) { Stop(); return; }
+                if (offset * FacingSign >= patrolRadius || IsBlocked(FacingSign))
+                {
+                    Face(-FacingSign);
+                    if (IsBlocked(FacingSign)) { Stop(); return; }
+                }
             }
 
             SetHorizontalSpeed(FacingSign * config.moveSpeed * SpeedScale);

@@ -3097,6 +3097,12 @@ Máy ép dùng `Assets/Prefabs/Hazards/CrystalCrusher.prefab` và `Assets/Script
 
 Ảnh camera Unity của năm phòng ở `output/GlimmeringDepths_R16_R20/Preview.jpg`.
 
+### Tối ưu cập nhật trong Level4
+
+- `RimLight` và `SpriteOutline` đọc hình, hướng lật và trạng thái hiển thị sau Animator. Khi một giá trị thay đổi hoặc đối tượng vừa được bật lại, viền đồng bộ với sprite gốc. Nhân vật vẫn dùng tám lớp viền. `PlayerShadowFx` lấy giá trị lớn nhất bằng hai phép so sánh để tránh tạo mảng tạm.
+- `PlayerHealth` lưu collider và lớp Ground khi khởi tạo. Vị trí hai bên chân, kiểm tra máy ép và điều kiện ghi điểm hồi sinh vẫn được tính theo trạng thái hiện tại.
+- Trong lúc tuần tra, `RailCrawlerController` chỉ kiểm tra lần hai nếu vừa quay đầu để phát hiện cả hai phía đều bị chặn.
+
 ### Rail Crawler
 
 `Assets/Prefabs/Enemies/Man3/RailCrawler.prefab` có một bản ở gờ sau hố gai R01, gờ cuối R03, bờ trái R05 và gờ sau ghế R09. Gốc prefab đặt ở chân. Thông số chung nằm trong `Assets/Settings/Enemies/RailCrawler.asset`. Bán kính tuần tra và tầm húc nằm trên `RailCrawlerController`.
@@ -3501,3 +3507,4 @@ Tile: đã duyệt 32×32, PPU 32; xuất 16 PNG kích thước thật 32×32 tr
 267. Áp dụng nền xưởng phủ sương, ô hồ sơ có nét viền mảnh và nút chữ có cặp hoa văn chọn (mục 9h). Biên dịch toàn bộ `Assembly-CSharp`. Trong Unity Play Mode dùng bản tách riêng của scene menu, kiểm tra vùng bấm, Game, Audio, danh sách Video, trả focus khi đóng Quit và bốn ô hồ sơ. **New Game** đã tạo ô 4 trong thư mục thử. Sau khi ghi 20 Shards và mở lại menu, **Continue** đọc đúng ô 4 cùng số Shards và vào cảnh Level1 mẫu. Ảnh ở `Logs/MistMenuReview/` và log ở `Logs/mist_menu_playmode_final.log`. Chưa chạy build Windows.
 268. Thêm hiệu ứng Bùng sáng cho nút menu (mục 9h). Đã chỉnh tâm lớp hiệu ứng theo tâm chữ sau khi kiểm tra ảnh. Play Mode trên bản sao scene MainMenu ở 1280×720 đã kiểm tra bấm lặp, hai đợt tia chồng nhau, chuyển trang hồ sơ, Audio và đóng Quit khi timeScale = 0. Kết quả BURST_PASS ở `Logs/burst-test.log`. Unity Editor báo lỗi riêng khi lập chỉ mục SearchDatabase.
 269. Tối ưu PauseMenu và 19 CrystalLaser. Đo trên bản sao Windows, dữ liệu Level4 có 22 phòng, kết xuất ngoài màn hình 1920×1080 bằng MX230. Với nhịp thử 60 Hz, lấy 600 khung mỗi phòng R01, R07, R17, R20. Trung bình PauseMenu.Update giảm từ 200 xuống 1,1 µs mỗi khung, CrystalLaser.FixedUpdate từ 0,80 xuống 0,34 µs mỗi laser mỗi bước. Kiểm tra chuyển pha, bật lại laser và đóng/mở cửa hàng Level3 đạt. Log trong Logs/CrystalPerf/ gồm pacedBefore.log, pacedAfter.log và regression.log. Khi chạy hết tốc độ GPU có báo giới hạn nhiệt. Chưa đo lúc chơi trực tiếp.
+270. Tối ưu viền nhân vật, viền quái, ánh sáng Shadow, kiểm tra chỗ hồi sinh và tuần tra Rail Crawler (mục 9g). So sánh hai lượt kết xuất ngoài màn hình trên bản sao Windows ở 1920×1080, MX230, nhịp thử 60 Hz, 360 khung mỗi phòng R01, R07, R17, R20. Năm hàm cộng lại giảm từ 37,02 xuống 25,40 µs mỗi khung. Ở R01 số lượt gọi IsBlocked trong Patrol giảm từ 597 xuống 300, quỹ đạo trùng nhau. Bốn cặp ảnh dùng cùng seed hạt khớp từng pixel. Có 0 khung trên 20 ms trước sửa và 2 sau sửa trong 1.440 khung mỗi lượt. Xem Logs/CrystalPerf2/original.log và final.log.
