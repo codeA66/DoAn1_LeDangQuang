@@ -3052,6 +3052,7 @@ Art bẫy Khu 3 đã duyệt tại `Assets/Art/Environment/CrystalDepths/Hazards
 
 - `Assets/Prefabs/Hazards/FlipPlatform.prefab`: khi người chơi đứng lên, mặt bệ báo màu và lật sau 0,60 s. Mỗi chiều lật dài 0,20 s, giữ mặt gai 1,50 s. Mặt gai dùng `HazardZone` nên có thể chém xuống để nảy nếu đã mở Spike Bounce. Rigidbody kinematic loại bệ khỏi các điểm hồi an toàn.
 - `Assets/Prefabs/Hazards/CrystalLaser.prefab`: nghỉ 1,20 s, vạch báo 0,55 s, phát tia 0,45 s. Hai tia cùng phòng lệch 1,10 s. Collider chỉ bật khi phát tia, mất 1 máu và đưa về chỗ đứng an toàn. Gốc prefab là đầu phát, trục X cục bộ là hướng bắn, `Beam` là dải tia.
+- `CrystalLaser` tính pha theo đồng hồ vật lý và chỉ ghi sprite, trạng thái tia cùng collider khi đổi pha hoặc khi bật lại đối tượng.
 
 ### Level4 – năm phòng đầu
 
@@ -3123,6 +3124,8 @@ Khi dựng khiên, đòn ngang từ trước bị chắn. Đòn ngang từ lưng
 Level4 có một Riftbell ở vách bậc cuối `Room Content/R09 Winch Gallery`, gốc world (19,96; −39,10), quay trái về gờ x16–20 ở y−41. Gờ thấp hơn và bệ giữa phòng là chỗ lấy đà trước khi vào tầm. Khi người chơi đáp xuống gờ trên, quái chỉ đánh dấu khi hai phía của vết nứt còn nằm trên mặt đất cùng cao độ. Cách bố trí lấy tham chiếu từ các đoạn quái bám địa hình xen giữa bệ ở Crystal Peak.
 
 ## 9h. Menu chính, hồ sơ và Options
+
+- `PauseMenu` đọc `UpgradeShopUI.AnyOpen` mỗi khung để chặn tạm dừng khi cửa hàng mở. Cửa hàng cập nhật bộ đếm khi mở, đóng và khi bị vô hiệu hóa lúc đang mở.
 
 - `Assets/Scenes/MainMenu.unity` đứng đầu danh sách scene của Build Profiles. Để thử luồng khởi động trong Editor, mở scene này rồi bấm Play. Menu dùng font Beholden Book và nền `Assets/Art/Menu/MistFoundry.jpg`. Nền có lớp sương trôi, 13 hạt bụi sáng ở xa và ba hạt tối mờ ở gần.
 - **Start Game** mở bốn ô theo lưới 2×2. **New Game** tạo file riêng rồi vào Level1. **Continue** đọc lại file và mở scene của ghế cuối. Nếu hồ sơ chưa có ghế, game mở Level1. Khi file đọc lỗi hoặc scene không có trong build, menu hiện trạng thái lỗi.
@@ -3497,3 +3500,4 @@ Tile: đã duyệt 32×32, PPU 32; xuất 16 PNG kích thước thật 32×32 tr
 266. Thêm hoạt ảnh menu chính và bàn giao qua màn đen sang cảnh chơi (mục 9h). Nền dịch tối đa 5 px ngang, 3 px dọc, với 10 hạt bụi trắng ngà mờ. Đã biên dịch toàn bộ `Assembly-CSharp` bằng compiler đi kèm Unity. Play Mode của scene menu tách riêng đã kiểm tra ở `timeScale = 0` với hover, chặn bấm lặp, Esc, Gamepad B, dropdown, lưu hồ sơ thử và mở cảnh đích mẫu qua màn đen. Log ở `Logs/menu_animation_playmode_input.log`. Chưa chạy build Windows.
 267. Áp dụng nền xưởng phủ sương, ô hồ sơ có nét viền mảnh và nút chữ có cặp hoa văn chọn (mục 9h). Biên dịch toàn bộ `Assembly-CSharp`. Trong Unity Play Mode dùng bản tách riêng của scene menu, kiểm tra vùng bấm, Game, Audio, danh sách Video, trả focus khi đóng Quit và bốn ô hồ sơ. **New Game** đã tạo ô 4 trong thư mục thử. Sau khi ghi 20 Shards và mở lại menu, **Continue** đọc đúng ô 4 cùng số Shards và vào cảnh Level1 mẫu. Ảnh ở `Logs/MistMenuReview/` và log ở `Logs/mist_menu_playmode_final.log`. Chưa chạy build Windows.
 268. Thêm hiệu ứng Bùng sáng cho nút menu (mục 9h). Đã chỉnh tâm lớp hiệu ứng theo tâm chữ sau khi kiểm tra ảnh. Play Mode trên bản sao scene MainMenu ở 1280×720 đã kiểm tra bấm lặp, hai đợt tia chồng nhau, chuyển trang hồ sơ, Audio và đóng Quit khi timeScale = 0. Kết quả BURST_PASS ở `Logs/burst-test.log`. Unity Editor báo lỗi riêng khi lập chỉ mục SearchDatabase.
+269. Tối ưu PauseMenu và 19 CrystalLaser. Đo trên bản sao Windows, dữ liệu Level4 có 22 phòng, kết xuất ngoài màn hình 1920×1080 bằng MX230. Với nhịp thử 60 Hz, lấy 600 khung mỗi phòng R01, R07, R17, R20. Trung bình PauseMenu.Update giảm từ 200 xuống 1,1 µs mỗi khung, CrystalLaser.FixedUpdate từ 0,80 xuống 0,34 µs mỗi laser mỗi bước. Kiểm tra chuyển pha, bật lại laser và đóng/mở cửa hàng Level3 đạt. Log trong Logs/CrystalPerf/ gồm pacedBefore.log, pacedAfter.log và regression.log. Khi chạy hết tốc độ GPU có báo giới hạn nhiệt. Chưa đo lúc chơi trực tiếp.

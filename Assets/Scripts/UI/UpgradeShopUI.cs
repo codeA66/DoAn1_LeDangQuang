@@ -44,6 +44,11 @@ namespace LuHanh.UI
         InputAction[] buys = new InputAction[0];
 
         public bool IsOpen => open;
+        static int openCount;
+        public static bool AnyOpen => openCount > 0;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOpenCount() => openCount = 0;
 
         void Start()
         {
@@ -81,6 +86,7 @@ namespace LuHanh.UI
                 return;
             }
             open = true;
+            openCount++;
             selected = 0;
             waitRelease = true;   // phim vua bam o khung thoai: doi nha ra
             lastMoveSign = 0f;
@@ -95,7 +101,9 @@ namespace LuHanh.UI
 
         void Close()
         {
+            if (!open) return;
             open = false;
+            openCount--;
             root.SetActive(false);
             HitStop.Unhold();
             if (npc) npc.EndTalk();

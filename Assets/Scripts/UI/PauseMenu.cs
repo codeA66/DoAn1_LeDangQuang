@@ -62,8 +62,7 @@ namespace LuHanh.UI
             if (!paused)
             {
                 // Esc vua dong khung thoai / bang nang cap o khung truoc thi khong mo tam dung ngay.
-                var shop = FindAnyObjectByType<UpgradeShopUI>();
-                bool blocked = ChoiceDialog.IsOpen || (shop && shop.IsOpen) || SceneTransition.IsBusy;
+                bool blocked = ChoiceDialog.IsOpen || UpgradeShopUI.AnyOpen || SceneTransition.IsBusy;
                 bool skip = blocked || wasBlocked;
                 wasBlocked = blocked;
                 if (!toggle || skip || !InGameplay()) return;

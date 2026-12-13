@@ -20,12 +20,15 @@ namespace LuHanh.Combat
         BoxCollider2D hitbox;
         SpriteRenderer beam;
         double startTime;
+        enum Phase { Unset, Rest, Warning, Active }
+        Phase currentPhase;
 
         void OnEnable()
         {
             hitbox = GetComponent<BoxCollider2D>();
             beam = GetComponent<SpriteRenderer>();
             startTime = Time.fixedTimeAsDouble;
+            currentPhase = Phase.Unset;
             RenderPhase(0f);
         }
 
@@ -38,11 +41,14 @@ namespace LuHanh.Combat
 
         void RenderPhase(float time)
         {
-            bool warning = time >= restTime && time < restTime + warningTime;
-            bool active = time >= restTime + warningTime;
-            emitter.sprite = active ? fire : warning ? charge : idle;
-            beam.enabled = warning || active;
-            if (beam.enabled) beam.sprite = active ? activeBeam : warningBeam;
+            Phase next = time < restTime ? Phase.Rest :
+                time < restTime + warningTime ? Phase.Warning : Phase.Active;
+            if (next == currentPhase) return;
+            currentPhase = next;
+            bool active = next == Phase.Active;
+            emitter.sprite = active ? fire : next == Phase.Warning ? charge : idle;
+            beam.enabled = next != Phase.Rest;
+            if (next != Phase.Rest) beam.sprite = active ? activeBeam : warningBeam;
             hitbox.enabled = active;
         }
 
