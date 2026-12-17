@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using LuHanh.Core;
 using LuHanh.Level;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace LuHanh.UI
         [SerializeField] Texture2D rightPointerArt;
         [SerializeField] Texture2D panelCorner;
         [SerializeField] Texture2D saveStrip;
+        [SerializeField] AudioClip moveClip, confirmClip, backClip;
 
         const int SaveFrames = 8;
         const float SaveFrameTime = 1f / 14f;
@@ -30,13 +32,15 @@ namespace LuHanh.UI
         const float PressTime = 0.10f;
         const float BurstTime = 0.66f;
         const int SparkCount = 46;
-        const float ScreenOutTime = 0.20f;
-        const float ScreenInTime = 0.30f;
-        const float ModalInTime = 0.24f;
-        const float ModalOutTime = 0.18f;
-        const float IntroTime = 0.86f;
+        const float GlowTime = 0.18f;
+        const float ConfirmTime = 0.32f;
+        const float Impact = 0.42f;
+        const float ScreenFadeTime = 0.35f;
+        const float ScreenOutTime = ScreenFadeTime * 0.6f;
+        const float PageTime = 0.48f;
+        const float IntroTime = 1.6f;
         const float ExitTime = 0.45f;
-        const float ScreenSlide = 14f;
+        const float ScreenSlide = 18f;
         const float ShadeOpacity = 0.38f;
         const float PointerWidth = 42f;
         const float PointerGap = 8f;
@@ -67,13 +71,21 @@ namespace LuHanh.UI
         readonly Text[] slotDetails = new Text[SaveGame.SlotCount];
         readonly RawImage[] slotGlows = new RawImage[SaveGame.SlotCount];
         readonly RawImage[] slotRules = new RawImage[SaveGame.SlotCount];
+        readonly RawImage[] bottomRules = new RawImage[SaveGame.SlotCount];
+        readonly Button[] home = new Button[3];
+        readonly Vector2[] homeRest = new Vector2[3];
+        readonly Dictionary<GameObject, RawImage> underlines = new();
+        AudioSource menuAudio;
+        GameObject lastFocus;
+        PageMotion page, dialog;
+        bool canReverse, reverseRequested;
         readonly Button[] categories = new Button[CategoryNames.Length];
-        readonly System.Collections.Generic.List<Dropdown> dropdowns = new();
+        readonly List<Dropdown> dropdowns = new();
         readonly RawImage[] motes = new RawImage[16];
         RawImage fog, shade;
         RectTransform burstLayer;
-        readonly System.Collections.Generic.Queue<RawImage[]> availableBursts = new();
-        Texture2D softLight, shadeMask, taperedRule;
+        readonly Queue<RawImage[]> availableBursts = new();
+        Texture2D softLight, shadeMask, taperedRule, inkRing;
         RectTransform layout, current, options, rows, modal, modalBox, backdropLayer;
         CanvasGroup screenGroup, modalGroup;
         GraphicRaycaster raycaster;
@@ -98,6 +110,11 @@ namespace LuHanh.UI
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Hex("#100B1A");
             camera.cullingMask = 0;
+            if (moveClip || confirmClip || backClip)
+            {
+                menuAudio = camera.gameObject.AddComponent<AudioSource>();
+                menuAudio.playOnAwake = false;
+            }
             var events = new GameObject("Menu Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
             eventSystem = events.GetComponent<EventSystem>();
             events.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
@@ -127,7 +144,17 @@ namespace LuHanh.UI
                 float bottom = 1f - Mathf.SmoothStep(0f, 1f, y / 0.42f);
                 return 1f - (1f - 0.86f * side) * (1f - 0.55f * bottom);
             });
-            taperedRule = BuildMask("Tapered rule", 64, 2, (x, _) => 1f - Mathf.SmoothStep(0f, 1f, x));
+            taperedRule = BuildMask("Feathered stroke", 128, 2, (x, _) => Mathf.Clamp01(Mathf.Sin(Mathf.PI * x)));
+            inkRing = BuildMask("Broken ink ring", 256, 256, (x, y) =>
+            {
+                float dx = x - 0.5f, dy = y - 0.5f;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Repeat(Mathf.Atan2(dy, dx) + 0.8f, Mathf.PI * 2f);
+                float outer = Mathf.Clamp01(1.3f - Mathf.Abs(r - 0.48f) * 210f);
+                float inner = Mathf.Clamp01(1.6f - Mathf.Abs(r - 0.454f) * 180f);
+                return Mathf.Max(outer * Step(0f, 0.24f, a) * (1f - Step(5.63f, 5.87f, a)),
+                    inner * Step(1.8f, 2.1f, a) * (1f - Step(4f, 4.3f, a)) * 0.85f);
+            });
             fog = Ornament("Drifting mist", transform, softLight, 0, 0, 1460, 930);
             fog.rectTransform.anchorMin = fog.rectTransform.anchorMax = new Vector2(0.70f, 0.69f);
             fog.rectTransform.pivot = Vector2.one * 0.5f;
@@ -160,6 +187,7 @@ namespace LuHanh.UI
             Destroy(softLight);
             Destroy(shadeMask);
             Destroy(taperedRule);
+            Destroy(inkRing);
         }
 
         static Texture2D BuildMask(string name, int width, int height, Func<float, float, float> alpha)
@@ -180,7 +208,7 @@ namespace LuHanh.UI
             return texture;
         }
 
-        readonly System.Collections.Generic.Dictionary<GameObject, Text> navLabels = new();
+        readonly Dictionary<GameObject, Text> navLabels = new();
         RawImage pointerLeft, pointerRight, saveIndicator;
         GameObject pointerTarget;
         Button pressedButton;
@@ -190,6 +218,8 @@ namespace LuHanh.UI
         void UpdatePointers()
         {
             var selected = eventSystem.currentSelectedGameObject;
+            if (lastFocus != selected && selected && !captureLabel) PlaySound(moveClip, 0.06f);
+            lastFocus = selected;
             var pointerLayer = modal ? modal : current;
             if (!loading && !modal && !captureLabel && current == options && (!selected || !navLabels.ContainsKey(selected)))
                 selected = categories[(int)category].gameObject;
@@ -204,8 +234,20 @@ namespace LuHanh.UI
                 pair.Value.color = Vector4.MoveTowards(pair.Value.color, goal, colorStep);
             }
 
+            foreach (var pair in underlines)
+            {
+                var line = pair.Value;
+                float target = focusVisible && pair.Key == selected && !introPlaying ? 1f : 0f;
+                if (line.color.a == target) continue;
+                float glow = Mathf.MoveTowards(line.color.a, target, dt / GlowTime);
+                var text = navLabels[pair.Key];
+                float width = Mathf.Min(text.preferredWidth, text.rectTransform.rect.width);
+                line.rectTransform.sizeDelta = new Vector2(width * EaseOut(glow), 1.6f);
+                line.rectTransform.anchoredPosition = new Vector2(width * 0.5f, -text.fontSize * 0.62f);
+                line.color = Fade(Ink, glow);
+            }
             Text label = null;
-            bool show = focusVisible && !introPlaying && selected && navLabels.TryGetValue(selected, out label);
+            bool show = focusVisible && !introPlaying && (!animating || pressedButton) && selected && navLabels.TryGetValue(selected, out label);
             if (show)
             {
                 if (pointerLeft && pointerLeft.transform.parent != pointerLayer) ResetPointers();
@@ -276,15 +318,28 @@ namespace LuHanh.UI
             }
         }
 
+        void PlaySound(AudioClip clip, float variation = 0f)
+        {
+            if (InputLocked || !clip || !menuAudio) return;
+            // GameOptions already applies Master to the listener.
+            menuAudio.pitch = variation > 0 ? UnityEngine.Random.Range(1f - variation, 1f + variation) : 1f;
+            menuAudio.PlayOneShot(clip, GameOptions.SfxVolume);
+        }
+
         void Update()
         {
-            if (InputLocked) return;
             var keyboard = Keyboard.current;
-            bool escape = keyboard?.escapeKey.wasPressedThisFrame == true;
+            bool back = keyboard?.escapeKey.wasPressedThisFrame == true || Gamepad.current?.buttonEast.wasPressedThisFrame == true;
+            if (InputLocked)
+            {
+                if (canReverse && back) reverseRequested = true;
+                return;
+            }
             if (captureLabel)
             {
-                if (escape || keyboard?.tabKey.wasPressedThisFrame == true)
+                if (back || keyboard?.tabKey.wasPressedThisFrame == true)
                 {
+                    PlaySound(backClip);
                     CancelCapture("Rebinding canceled.");
                     return;
                 }
@@ -299,7 +354,8 @@ namespace LuHanh.UI
                 }
                 return;
             }
-            if (!escape && Gamepad.current?.buttonEast.wasPressedThisFrame != true) return;
+            if (!back || (!modal && current.name == "Main")) return;
+            PlaySound(backClip);
             if (dropdowns.Exists(dropdown => dropdown && dropdown.transform.Find("Dropdown List"))) return;
             if (modal) CloseQuit();
             else if (current.name != "Main") Navigate(() => ShowMain(current == options ? 1 : 0));
@@ -315,14 +371,23 @@ namespace LuHanh.UI
             var start = Nav(current, "Start Game", HeaderX, 578, 400, 68, 42, () => Navigate(ShowProfiles));
             var settings = Nav(current, "Options", HeaderX, 652, 400, 68, 42, () => Navigate(ShowOptions));
             var quit = Nav(current, "Quit Game", HeaderX, 726, 400, 68, 42, ShowQuit);
-            Select(focus == 1 ? settings : focus == 2 ? quit : start);
-            if (intro) StartCoroutine(PlayIntro(logo, start, settings, quit));
+            home[0] = start;
+            home[1] = settings;
+            home[2] = quit;
+            page.Track(logo, 0.04f, 0.75f, ScreenSlide * 0.5f);
+            for (int i = 0; i < home.Length; i++)
+            {
+                homeRest[i] = ((RectTransform)home[i].transform).anchoredPosition;
+                page.Track(home[i].transform, 0.16f + i * 0.095f, 0.71f + i * 0.095f);
+            }
+            Select(home[focus]);
+            if (intro) StartCoroutine(PlayIntro());
         }
 
         void ShowProfiles()
         {
             Show("Profiles", true);
-            Label("Heading", current, "Select Profile", 83, HeaderX, 208, 860, 104, Ink);
+            page.Heading(Label("Heading", current, "Select Profile", 83, HeaderX, 208, 860, 104, Ink));
             HeaderRule(current, 337);
             for (int i = 0; i < slots.Length; i++)
             {
@@ -332,8 +397,10 @@ namespace LuHanh.UI
                 var cell = BoxButton(current, $"Profile {slot}", HeaderX + (i % 2) * 505, 388 + (i / 2) * 166,
                     455, 146, () => PickSlot(index));
                 slots[i] = cell;
-                slotGlows[i] = Ornament("Profile glow", cell.transform, softLight, -20, 4, 380, 146);
-                slotRules[i] = Ornament("Profile edge", cell.transform, taperedRule, 42, 11, 402, 2);
+                page.Row(cell.transform, i, slots.Length);
+                slotGlows[i] = Ornament("Profile glow", cell.transform, taperedRule, 0, 4, 455, 138);
+                slotRules[i] = Ornament("Profile top", cell.transform, taperedRule, 0, 3, 455, 1.5f);
+                bottomRules[i] = Ornament("Profile bottom", cell.transform, taperedRule, 0, 141, 455, 1.5f);
                 var corner = Ornament("Profile flourish", cell.transform, panelCorner, 5, 7, 63, 63);
                 corner.color = new Color(Ink.r, Ink.g, Ink.b, 0.70f);
                 Label("Slot number", cell.transform, $"{slot}.", 46, 41, 43, 58, 62, Muted);
@@ -344,7 +411,8 @@ namespace LuHanh.UI
             }
             launch = Action(current, "Launch Profile", "", HeaderX, 782, 225, LaunchProfile);
             launchLabel = launch.GetComponentInChildren<Text>();
-            Action(current, "Back", "Back", 360, 782, 140, () => Navigate(() => ShowMain()));
+            page.Track(launch.transform, 0.40f, 0.93f);
+            page.Back(Action(current, "Back", "Back", 360, 782, 140, () => Navigate(() => ShowMain())));
             saveIndicator = Ornament("Save indicator", current, saveStrip, HeaderX, 855, 43, 43);
             saveIndicator.enabled = false;
             profileNotice = Label("Profile notice", current, "", 24, 174, 860, 850, 36, Muted);
@@ -379,8 +447,8 @@ namespace LuHanh.UI
             selectedSlot = index;
             for (int i = 0; i < slots.Length; i++)
             {
-                slotGlows[i].color = new Color(TitleTint.r, TitleTint.g, TitleTint.b, i == index ? 0.10f : 0f);
-                slotRules[i].color = new Color(Ink.r, Ink.g, Ink.b, i == index ? 0.64f : 0.28f);
+                slotGlows[i].color = Fade(Ink, i == index ? 0.1f : 0f);
+                slotRules[i].color = bottomRules[i].color = Fade(Ink, i == index ? 0.60f : 0f);
             }
             launch.interactable = slotStates[index] != SaveGame.SlotState.Unreadable;
             launchLabel.text = slotStates[index] == SaveGame.SlotState.Empty ? "New Game" : "Continue";
@@ -465,22 +533,25 @@ namespace LuHanh.UI
         {
             Show("Options", true);
             options = current;
-            Label("Heading", options, "Options", 86, HeaderX, 200, 860, 105, Ink);
+            page.Heading(Label("Heading", options, "Options", 86, HeaderX, 200, 860, 105, Ink));
             HeaderRule(options, 324);
             for (int i = 0; i < categories.Length; i++)
             {
                 var next = (GameOptions.Category)i;
                 categories[i] = Nav(options, CategoryNames[i], HeaderX, 383 + i * 70, 310, 66, 27, () => ShowCategory(next), true);
+                page.Row(categories[i].transform, i, categories.Length);
             }
             categoryTitle = Label("Category heading", options, "", 43, SettingsX, 380, SettingsWidth, 66, Ink);
-            Action(options, "Reset Defaults", "Reset Defaults", SettingsX, 805, 275, () =>
+            page.Track(categoryTitle.transform, 0.16f, 0.63f);
+            var reset = Action(options, "Reset Defaults", "Reset Defaults", SettingsX, 805, 275, () =>
             {
                 CancelCapture();
                 GameOptions.Reset(category);
                 ShowCategory(category);
                 optionNotice.text = "Defaults restored.";
             });
-            Action(options, "Back", "Back", HeaderX, 805, 145, () => Navigate(() => ShowMain(1)));
+            page.Track(reset.transform, 0.4f, 0.93f);
+            page.Back(Action(options, "Back", "Back", HeaderX, 805, 145, () => Navigate(() => ShowMain(1))));
             optionNotice = Label("Options notice", options, "", 24, SettingsX, 877, 880, 38, Muted);
             ShowCategory(category);
             Select(categories[(int)category]);
@@ -493,7 +564,10 @@ namespace LuHanh.UI
             categoryTitle.text = CategoryNames[(int)category];
             optionNotice.text = "";
             if (rows)
+            {
+                page.ForgetRows(rows);
                 foreach (var control in rows.GetComponentsInChildren<Button>()) navLabels.Remove(control.gameObject);
+            }
             Retire(rows);
             dropdowns.Clear();
             rows = Rect("Settings", options, SettingsX, 468, SettingsWidth, 325);
@@ -520,6 +594,7 @@ namespace LuHanh.UI
                         KeyboardRow(i, GameOptions.KeyboardBindings[i]);
                     break;
             }
+            for (int i = 0; i < rows.childCount; i++) page.Row(rows.GetChild(i), i, rows.childCount);
         }
 
         RectTransform Row(int index, string label)
@@ -578,6 +653,7 @@ namespace LuHanh.UI
             slider.onValueChanged.AddListener(value =>
             {
                 GameOptions.Set(key, (int)value);
+                PlaySound(confirmClip, 0.04f);
                 number.text = value.ToString("0");
             });
         }
@@ -586,7 +662,7 @@ namespace LuHanh.UI
         {
             int mode = Mathf.Clamp(GameOptions.Get("Mode", 0), 0, WindowModes.Length - 1);
             var size = new Vector2Int(GameOptions.Get("Width", Screen.width), GameOptions.Get("Height", Screen.height));
-            var sizes = new System.Collections.Generic.List<Vector2Int>(Resolutions);
+            var sizes = new List<Vector2Int>(Resolutions);
             if (!sizes.Contains(size)) sizes.Add(size);
             DropDown(Row(0, "Window Mode"), WindowModes, mode, value =>
             {
@@ -643,7 +719,7 @@ namespace LuHanh.UI
             optionNotice.text = message;
         }
 
-        Dropdown DropDown(RectTransform row, System.Collections.Generic.IEnumerable<string> labels, int index, Action<int> change)
+        Dropdown DropDown(RectTransform row, IEnumerable<string> labels, int index, Action<int> change)
         {
             var control = DefaultControls.CreateDropdown(new DefaultControls.Resources());
             control.name = row.name + " selection";
@@ -684,17 +760,57 @@ namespace LuHanh.UI
             arrow.GetComponent<Image>().enabled = false;
             Label("Arrow indicator", arrow, "▾", 20, 0, 0, 20, 20, Muted);
             dropdown.ClearOptions();
-            dropdown.AddOptions(new System.Collections.Generic.List<string>(labels));
+            dropdown.AddOptions(new List<string>(labels));
             dropdown.SetValueWithoutNotify(Mathf.Max(0, index));
             if (change != null) dropdown.onValueChanged.AddListener(value => change(value));
+            dropdown.onValueChanged.AddListener(_ => PlaySound(confirmClip, 0.04f));
             dropdowns.Add(dropdown);
             return dropdown;
+        }
+
+        static float Step(float start, float end, float t) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, end, t));
+
+        // Derive every pose from one progress value, so reversing never resets individual rows.
+        sealed class PageMotion
+        {
+            readonly List<(CanvasGroup group, Vector2 rest, float start, float end, float travel)> parts = new();
+            public RawImage divider;
+
+            public void Track(Transform item, float start, float end, float travel = ScreenSlide)
+            {
+                var group = item.gameObject.AddComponent<CanvasGroup>();
+                parts.Add((group, ((RectTransform)item).anchoredPosition, start, end, travel));
+            }
+
+            public void Heading(Text text) => Track(text.transform, 0.04f, 0.58f, ScreenSlide * 0.5f);
+            public void Back(Button button) => Track(button.transform, 0.46f, 1f);
+            public void Row(Transform item, int index, int count)
+            {
+                float delay = 0.23f + 0.3f * index / Mathf.Max(1, count - 1);
+                Track(item, delay, delay + 0.47f);
+            }
+
+            public void ForgetRows(Transform parent) => parts.RemoveAll(p => p.group.transform.parent == parent);
+
+            public void Draw(float progress)
+            {
+                foreach (var part in parts)
+                {
+                    float amount = Step(part.start, part.end, progress);
+                    part.group.alpha = amount;
+                    ((RectTransform)part.group.transform).anchoredPosition = part.rest + Vector2.down * (part.travel * (1f - amount));
+                }
+                float reveal = Step(0.12f, 0.81f, progress);
+                divider.rectTransform.sizeDelta = new Vector2(422f * reveal, 21f);
+                divider.uvRect = new UnityEngine.Rect((1f - reveal) * 0.5f, 0, reveal, 1);
+            }
         }
 
         void ShowQuit()
         {
             if (modal) return;
-            mainFocus = eventSystem.currentSelectedGameObject?.GetComponent<Button>();
+            mainFocus = home[2];
             screenGroup.interactable = false;
             screenGroup.blocksRaycasts = false;
             var scrim = Block("Quit overlay", layout, 0, 0, 1920, 1080, Fade(Night, 0.17f));
@@ -707,13 +823,24 @@ namespace LuHanh.UI
             var box = modalBox;
             box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
             box.anchoredPosition = Vector2.zero;
-            box.localScale = Vector3.one * 0.96f;
-            Label("Heading", box, "Quit Game?", 85, HeaderX, 365, 800, 105, Ink);
+            dialog = new PageMotion();
+            dialog.Heading(Label("Heading", box, "Quit Game?", 85, HeaderX, 365, 800, 105, Ink));
             HeaderRule(box, 496);
             var back = Action(box, "Back", "Back", HeaderX, 551, 137, CloseQuit);
-            Action(box, "Quit", "Quit", 272, 551, 137, Application.Quit);
+            dialog.Back(back);
+            var quit = Action(box, "Quit", "Quit", 272, 551, 137, () => StartCoroutine(FadeAndQuit()));
+            dialog.Track(quit.transform, 0.23f, 0.70f);
             Select(back);
             StartCoroutine(AnimateQuit(true));
+        }
+
+        IEnumerator FadeAndQuit()
+        {
+            loading = true;
+            RefreshInput();
+            yield return Animate(ScreenFadeTime, t => SetBlackout(Mathf.SmoothStep(0f, 1f, t)));
+            yield return null;
+            Application.Quit();
         }
 
         void CloseQuit() => StartCoroutine(AnimateQuit(false));
@@ -721,21 +848,36 @@ namespace LuHanh.UI
         IEnumerator AnimateQuit(bool opening)
         {
             SetAnimating(true);
-            yield return Animate(opening ? ModalInTime : ModalOutTime, t =>
+            float retreat = opening ? 1f : 0f;
+            void Draw(float t)
             {
-                float amount = opening ? EaseOut(t) : 1f - Mathf.SmoothStep(0f, 1f, t);
+                float amount = Step(0.03f, 0.91f, t);
                 modalGroup.alpha = amount;
                 screenGroup.alpha = 1f - amount;
-                modalBox.localScale = Vector3.one * Mathf.Lerp(0.96f, 1f, amount);
-            });
-            if (!opening)
+                modalBox.localScale = Vector3.one * Mathf.Lerp(0.956f, 1f, amount);
+                dialog.Draw(t);
+                if (retreat > 0f)
+                {
+                    retreat = Mathf.MoveTowards(retreat, 0f, Time.unscaledDeltaTime / ScreenOutTime);
+                    Retreat(mainFocus, retreat);
+                }
+            }
+            if (opening) yield return Reveal(ScreenFadeTime, Draw);
+            else yield return Animate(ScreenOutTime, t => Draw(1f - t));
+            if (!opening || reverseRequested)
             {
-                foreach (var button in modal.GetComponentsInChildren<Button>()) navLabels.Remove(button.gameObject);
+                foreach (var button in modal.GetComponentsInChildren<Button>())
+                {
+                    navLabels.Remove(button.gameObject);
+                    underlines.Remove(button.gameObject);
+                }
                 ResetPointers();
                 Retire(modal);
                 modal = null;
+                dialog = null;
                 screenGroup.interactable = true;
                 screenGroup.blocksRaycasts = true;
+                Retreat(mainFocus, 0f);
                 Select(mainFocus);
             }
             SetAnimating(false);
@@ -746,48 +888,69 @@ namespace LuHanh.UI
         IEnumerator TransitionTo(Action show)
         {
             SetAnimating(true);
+            bool fromHome = current.name == "Main";
             float initialShade = shadeAmount;
             yield return Animate(ScreenOutTime, t =>
             {
-                float amount = Mathf.SmoothStep(0f, 1f, t);
-                screenGroup.alpha = 1f - amount;
-                current.anchoredPosition = Vector2.up * (ScreenSlide * amount);
+                if (fromHome)
+                {
+                    float amount = Mathf.SmoothStep(0f, 1f, t);
+                    screenGroup.alpha = 1f - amount;
+                    current.anchoredPosition = Vector2.up * (ScreenSlide * amount);
+                }
+                else
+                {
+                    page.Draw(1f - t);
+                    screenGroup.alpha = 1f - Step(0f, 1f, t);
+                }
             });
             show();
-            screenGroup.alpha = 0f;
-            current.anchoredPosition = Vector2.down * ScreenSlide;
-            yield return Animate(ScreenInTime, t =>
+            void Draw(float t)
             {
-                float amount = EaseOut(t);
-                screenGroup.alpha = amount;
-                current.anchoredPosition = Vector2.down * (ScreenSlide * (1f - amount));
-                SetShade(Mathf.Lerp(initialShade, shadeTarget, amount));
-            });
+                page.Draw(t);
+                screenGroup.alpha = Step(0f, 0.65f, t);
+                SetShade(Mathf.Lerp(initialShade, shadeTarget, Step(0f, 0.72f, t)));
+            }
+            if (fromHome)
+            {
+                int returnFocus = current == options ? 1 : 0;
+                yield return Reveal(PageTime, Draw);
+                if (reverseRequested)
+                {
+                    ShowMain(returnFocus);
+                    yield return Animate(PageTime, Draw);
+                }
+            }
+            else yield return Animate(PageTime, Draw);
             SetAnimating(false);
         }
 
-        IEnumerator PlayIntro(RectTransform logo, params Button[] entries)
+        IEnumerator Reveal(float duration, Action<float> draw)
+        {
+            canReverse = true;
+            reverseRequested = false;
+            float progress = 0f;
+            draw(0f);
+            while (progress < 1f)
+            {
+                yield return null;
+                if (reverseRequested) break;
+                progress = Mathf.Min(1f, progress + Time.unscaledDeltaTime / duration);
+                draw(progress);
+            }
+            canReverse = false;
+            if (reverseRequested)
+                yield return Animate(ScreenOutTime * progress, t => draw(progress * (1f - t)));
+        }
+
+        IEnumerator PlayIntro()
         {
             SetAnimating(true);
             introPlaying = true;
-            var logoGroup = logo.gameObject.AddComponent<CanvasGroup>();
-            logoGroup.alpha = 0f;
-            var entryGroups = new CanvasGroup[entries.Length];
-            for (int i = 0; i < entries.Length; i++)
-            {
-                entryGroups[i] = entries[i].gameObject.AddComponent<CanvasGroup>();
-                entryGroups[i].alpha = 0f;
-            }
             yield return Animate(IntroTime, progress =>
             {
-                float time = progress * IntroTime;
-                SetBlackout(1f - Mathf.SmoothStep(0f, 1f, time / 0.5f));
-                logoGroup.alpha = EaseOut(Mathf.InverseLerp(0.08f, 0.50f, time));
-                for (int i = 0; i < entryGroups.Length; i++)
-                {
-                    float start = 0.38f + i * 0.12f;
-                    entryGroups[i].alpha = EaseOut(Mathf.InverseLerp(start, start + 0.22f, time));
-                }
+                SetBlackout(1f - Mathf.SmoothStep(0f, 1f, progress));
+                page.Draw(progress);
             });
             introPlaying = false;
             SetAnimating(false);
@@ -804,7 +967,7 @@ namespace LuHanh.UI
 
         RawImage[] CreateBurst()
         {
-            var images = new RawImage[SparkCount + 1];
+            var images = new RawImage[SparkCount + 4];
             for (int i = 0; i < images.Length; i++)
             {
                 var image = Ornament(i == 0 ? "Button flash" : "Button spark", burstLayer, softLight, 0, 0, 0, 0);
@@ -812,6 +975,10 @@ namespace LuHanh.UI
                 rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f;
                 images[i] = image;
             }
+            images[SparkCount + 1].name = "Ink ring";
+            images[SparkCount + 1].texture = inkRing;
+            images[SparkCount + 2].name = "Glint";
+            images[SparkCount + 3].name = "Sweep";
             return images;
         }
 
@@ -825,6 +992,12 @@ namespace LuHanh.UI
             var flash = images[0];
             flash.rectTransform.anchoredPosition = origin;
             flash.rectTransform.sizeDelta = new Vector2(3f, 1.3f) * radius;
+            var ring = images[SparkCount + 1];
+            var glint = images[SparkCount + 2];
+            var sweep = images[SparkCount + 3];
+            ring.rectTransform.anchoredPosition = origin;
+            bool hasLine = underlines.ContainsKey(label.transform.parent.gameObject);
+            float size = label.fontSize;
             var rays = new Vector2[SparkCount];
             for (int i = 0; i < SparkCount; i++)
             {
@@ -839,6 +1012,17 @@ namespace LuHanh.UI
                 float remaining = 1f - t;
                 float decay = remaining * remaining * remaining;
                 flash.color = Fade(Ink, 0.72f * decay * remaining * remaining);
+                float release = Mathf.Clamp01(t * BurstTime / (ConfirmTime * (1.7f - Impact)));
+                float fade = (1f - release) * (1f - release);
+                ring.rectTransform.sizeDelta = Vector2.one * (size * 2f * (0.18f + 2.45f * (1f - fade)));
+                ring.rectTransform.localRotation = Quaternion.Euler(0f, 0f, release * 32f);
+                ring.color = Fade(Ink, 0.68f * fade);
+                float travel = Step(0.04f, 0.74f, release);
+                var point = origin + new Vector2(Mathf.Lerp(-halfWidth, halfWidth, travel), -size * 0.62f);
+                glint.rectTransform.anchoredPosition = sweep.rectTransform.anchoredPosition = point;
+                glint.rectTransform.sizeDelta = new Vector2(5f, 26f);
+                sweep.rectTransform.sizeDelta = new Vector2(62f, 5f);
+                glint.color = sweep.color = Fade(Ink, hasLine ? Mathf.Sin(Mathf.PI * travel) : 0f);
                 var tint = Fade(Ink, Mathf.Pow(remaining, 1.65f));
                 for (int i = 0; i < SparkCount; i++)
                 {
@@ -853,22 +1037,51 @@ namespace LuHanh.UI
             availableBursts.Enqueue(images);
         }
 
+        void Retreat(Button selected, float phase)
+        {
+            int index = Array.IndexOf(home, selected);
+            for (int i = 0; i < home.Length; i++)
+            {
+                int distance = i - index;
+                if (distance == 0) continue;
+                float lag = (Mathf.Abs(distance) - 1) * 0.12f;
+                float amount = Step(lag, lag + 0.74f, phase);
+                var rect = (RectTransform)home[i].transform;
+                rect.localScale = Vector3.one * (1f - amount * 0.09f);
+                rect.anchoredPosition = homeRest[i] + Vector2.down * (Mathf.Sign(distance) * 6.3f * amount);
+                home[i].GetComponent<CanvasGroup>().alpha = 1f - amount * 0.85f;
+            }
+        }
+
         IEnumerator Press(Button button, Action click)
         {
             if (InputLocked || !button.IsInteractable()) yield break;
+            if (button.name == "Back" || button.name == "Quit") PlaySound(backClip);
+            else PlaySound(confirmClip, 0.04f);
             SetAnimating(true);
             pressedButton = button;
-            if (navLabels.TryGetValue(button.gameObject, out var label)) StartCoroutine(PlayBurst(label));
+            bool homePress = Array.IndexOf(home, button) >= 0;
+            navLabels.TryGetValue(button.gameObject, out var label);
+            bool burst = false;
             var labels = button.GetComponentsInChildren<Text>();
-            var colors = Array.ConvertAll(labels, label => label.color);
-            yield return Animate(PressTime, t =>
+            var colors = Array.ConvertAll(labels, text => text.color);
+            yield return Animate(homePress ? ConfirmTime : PressTime, t =>
             {
+                if (homePress) Retreat(button, t);
+                if (!burst && label && (!homePress || t >= Impact))
+                {
+                    burst = true;
+                    StartCoroutine(PlayBurst(label));
+                }
                 float pulse = Mathf.Sin(t * Mathf.PI);
-                button.transform.localScale = Vector3.one * (1f - 0.06f * pulse);
+                float squeeze = Step(0f, Impact, t) * (1f - Step(Impact, 0.71f, t));
+                float rebound = Mathf.Sin(Mathf.PI * Mathf.InverseLerp(Impact, 1f, t));
+                float scale = homePress ? 1f - 0.085f * squeeze + 0.06f * rebound : 1f - 0.06f * pulse;
+                button.transform.localScale = Vector3.one * scale;
                 for (int i = 0; i < labels.Length; i++)
                 {
                     Color bright = Color.Lerp(colors[i], Ink, pulse);
-                    bright.a *= 1f - 0.12f * pulse;
+                    if (!homePress) bright.a *= 1f - 0.12f * pulse;
                     labels[i].color = bright;
                 }
             });
@@ -928,7 +1141,9 @@ namespace LuHanh.UI
         {
             CancelCapture();
             dropdowns.Clear();
+            page = new PageMotion();
             navLabels.Clear();
+            underlines.Clear();
             ResetPointers();
             Retire(current);
             rows = null;
@@ -953,7 +1168,17 @@ namespace LuHanh.UI
             string text = smallCaps ? UIBuild.SmallCaps(title, size + 9) : title;
             var label = Label("Label", button.transform, text, size, 48, 0, width - 70, height, Muted);
             TrackTextFocus(button, label);
+            if (!smallCaps) AddUnderline(button, label);
             return button;
+        }
+
+        void AddUnderline(Button button, Text label)
+        {
+            var line = Ornament("Focus stroke", label.transform, taperedRule, 0, 0, 0, 0);
+            line.rectTransform.anchorMin = line.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            line.rectTransform.pivot = Vector2.one * 0.5f;
+            line.color = Fade(Ink, 0f);
+            underlines.Add(button.gameObject, line);
         }
 
         void TrackTextFocus(Button button, Text label)
@@ -972,6 +1197,9 @@ namespace LuHanh.UI
         {
             var rule = Ornament("Heading divider", parent, divider, HeaderX + 13f, y, 422, 21);
             rule.color = Fade(Ink, 0.78f);
+            rule.rectTransform.pivot = new Vector2(0.5f, 1f);
+            rule.rectTransform.anchoredPosition += Vector2.right * 211f;
+            (dialog ?? page).divider = rule;
         }
 
         static RawImage Ornament(string name, Transform parent, Texture2D texture, float x, float y, float width, float height)
@@ -987,6 +1215,7 @@ namespace LuHanh.UI
             var button = BoxButton(parent, name, x, y, width, 66, click);
             var label = Label("Label", button.transform, title, 30, 42, 0, width - 42, 66, Muted);
             TrackTextFocus(button, label);
+            AddUnderline(button, label);
             return button;
         }
 
@@ -1003,6 +1232,8 @@ namespace LuHanh.UI
         {
             var image = Block(name, parent, x, y, width, height, Color.clear);
             image.raycastTarget = true;
+            image.rectTransform.pivot = Vector2.one * 0.5f;
+            image.rectTransform.anchoredPosition += new Vector2(width, -height) * 0.5f;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.transition = Selectable.Transition.None;
